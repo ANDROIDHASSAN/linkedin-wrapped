@@ -138,6 +138,20 @@
     check("persona: nothing special → Steady Builder", who({}), "steady-builder");
     check("persona: all nulls don't crash", persona.getPersonality({ year: 2026, impressions: 0, engagements: 0, engagementRate: null, bestMonth: null, topPost: null, followers: null, activeDays: 0 }).id, "silent-lurker");
     check("persona: Villain wins over Magnet (order)", who({ topPost: { impressions: 5000 }, engagementRate: 0.09 }), "viral-villain");
+    check("persona: 1M impressions → Aura 999", who({ impressions: 1_000_000, topPost: { impressions: 900_000 } }), "aura-999");
+    check("persona: 10% engagement → Mogger", who({ engagementRate: 0.1 }), "mogger");
+    check("persona: +1,000 followers → Aura Farmer", who({ followers: { start: null, end: 5000, gained: 1000 } }), "aura-farmer");
+    check("persona: best month half the year → Main Character", who({ bestMonth: { month: "Mar", impressions: 5000 } }), "main-character");
+    check("persona: 5,000 engagements → Rizzler", who({ engagements: 5000 }), "rizzler");
+    check("persona: 100 days, under 5,000 impressions → Delulu Poster", who({ activeDays: 100, impressions: 4000, topPost: null }), "delulu-poster");
+    check("persona: 3% engagement, small crowd → Lowkey Goated", who({ engagementRate: 0.03, impressions: 8000 }), "lowkey-goated");
+    const PERSONALITY_RE = /^The [A-Za-z0-9 ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u; // same as api/share.js
+    const everyId = ["aura-999", "viral-villain", "mogger", "engagement-magnet", "aura-farmer", "rising-star", "main-character", "consistency-machine", "rizzler", "delulu-poster", "silent-lurker", "lowkey-goated", "steady-builder"];
+    const sampleFor = { "aura-999": { impressions: 2e6, topPost: null }, "viral-villain": { topPost: { impressions: 9000 } }, mogger: { engagementRate: 0.2 }, "engagement-magnet": { engagementRate: 0.06 },
+      "aura-farmer": { followers: { end: 9000, gained: 2000 } }, "rising-star": { followers: { end: 900, gained: 400 } }, "main-character": { bestMonth: { impressions: 6000 } }, "consistency-machine": { activeDays: 250 },
+      rizzler: { engagements: 6000 }, "delulu-poster": { activeDays: 120, impressions: 3000, topPost: null }, "silent-lurker": { impressions: 500, topPost: null }, "lowkey-goated": { engagementRate: 0.035, impressions: 9000 }, "steady-builder": {} };
+    check("persona: every personality reachable and passes the share API's name check",
+      everyId.map((id) => { const p = persona.getPersonality({ ...base, ...sampleFor[id] }); return p.id === id && PERSONALITY_RE.test(`${p.name} ${p.emoji}`); }).every(Boolean), true);
 
     // ── Badges (#9): fixed thresholds, boundary goes up, null left out ──
     const rar = (s) => persona.getBadges(s).map((b) => `${b.id}:${b.rarity}`);

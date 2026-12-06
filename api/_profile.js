@@ -5,7 +5,7 @@ import { get } from "@vercel/blob";
 
 export const CODE = /^[0-9a-f]{10}$/;
 // Only "The <Name> <emoji>" as the app sends it (same rule as share links).
-export const PERSONALITY = /^The [A-Za-z ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u;
+export const PERSONALITY = /^The [A-Za-z0-9 ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u;
 
 export const profilePaths = (code) => ({
   prefix: `profiles/${code}`,
