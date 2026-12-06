@@ -64,7 +64,12 @@ export function initAuth({ buttons, slot, onUser }) {
     if (button) button.disabled = true;
     try {
       const clerk = await loadClerk(render);
-      if (!clerk.user) clerk.openSignIn();
+      if (clerk.user) return;
+      // Google sends the person back with a full page load. Set the flag now so that load starts Clerk
+      // and picks up the new session, instead of showing "Continue with Google" a second time.
+      // A sign-in that is cancelled costs one extra Clerk load on the next visit, which clears the flag.
+      remember(true);
+      clerk.openSignIn();
     } catch (err) {
       console.error(err);
       if (button) button.textContent = "Sign-in unavailable, try again";
