@@ -132,20 +132,26 @@ export async function shareCard(makePngs, caption, makeLink = async () => null, 
   navigator.clipboard?.writeText(caption).catch(() => {});
   const phone = matchMedia("(pointer: coarse)").matches; // desktop share sheets (macOS) have no LinkedIn
   const blobs = [].concat(await makePngs());
-  const url = await makeLink(blobs);
-  const text = url ? caption.replace(SITE, url) : caption;
-  const composer = COMPOSER_URL + encodeURIComponent(text);
   const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
   if (phone && navigator.canShare?.({ files })) {
+    // Share sheet first, upload in the background: waiting for the upload outlived the tap, so the
+    // sheet was refused and a second tap was needed. The cards ride in the post itself, so the caption keeps SITE.
+    const linking = makeLink(blobs);
+    const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
     try {
       await navigator.share({ files, text }); // some apps drop the text: the caption is on the clipboard too
+      await linking;
       return { result: "shared", composer, text };
     } catch (err) {
+      await linking;
       if (err.name === "AbortError") return { result: "cancelled", composer, text }; // closed the sheet: not an error
       if (err.name === "NotAllowedError") return { result: "retry", composer, text }; // images outlived the tap
       throw err;
     }
   }
+  const url = await makeLink(blobs);
+  const text = url ? caption.replace(SITE, url) : caption;
+  const composer = COMPOSER_URL + encodeURIComponent(text);
   if (url) download(await poster(pickPoster(blobs)), "my-linkedin-wrapped.png");
   else files.forEach((f, k) => download(blobs[k], f.name));
   return { result: url ? "linked" : "downloaded", composer, text };
