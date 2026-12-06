@@ -245,6 +245,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .months .peak::before { content: "🔥"; position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%); font-size: 5cqi; margin-bottom: 1cqi; }
 .story-card.active .months i { animation: grow .8s var(--ease) both; animation-delay: calc(.3s + var(--i) * .05s); }
 @keyframes grow { from { transform: scaleY(0); } }
+.exporting *, .exporting *::before, .exporting *::after { animation: none !important; transition: none !important; } /* PNG = final frame */
 
 .orbit { position: relative; width: fit-content; margin: 0 0 4cqi; }
 .orbit > :not(.av) { position: absolute; left: 50%; top: 50%; font-size: 6cqi; line-height: 1; margin: -3cqi 0 0 -3cqi; transform: rotate(var(--a)) translateX(19cqi) rotate(calc(-1 * var(--a))); animation: spin 14s linear infinite; }

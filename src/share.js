@@ -8,13 +8,18 @@ export async function cardToPng(cardElement) {
   // Capture the final numbers, never a frame of the count-up (#7).
   for (const node of cardElement.querySelectorAll("[data-final]")) node.textContent = node.dataset.final;
   const { width, height } = cardElement.getBoundingClientRect();
-  return globalThis.htmlToImage.toBlob(cardElement, {
-    width, height,
-    canvasWidth: 1080, canvasHeight: 1350, // LinkedIn portrait (4:5)
-    pixelRatio: 1,
-    filter: (node) => !node.classList?.contains("post-open"), // a link can't be clicked in an image
-    style: { visibility: "visible", borderRadius: "0", animation: "none", transform: "none", opacity: "1" },
-  });
+  cardElement.classList.add("exporting"); // every child jumps to its finished state (bars fully grown, emojis in)
+  try {
+    return await globalThis.htmlToImage.toBlob(cardElement, {
+      width, height,
+      canvasWidth: 1080, canvasHeight: 1350, // LinkedIn portrait (4:5)
+      pixelRatio: 1,
+      filter: (node) => !node.classList?.contains("post-open"), // a link can't be clicked in an image
+      style: { visibility: "visible", borderRadius: "0", animation: "none", transform: "none", opacity: "1" },
+    });
+  } finally {
+    cardElement.classList.remove("exporting");
+  }
 }
 
 function download(blob, name) {
