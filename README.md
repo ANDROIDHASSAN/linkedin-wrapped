@@ -167,7 +167,8 @@ Cards are **1080 × 1350** (4:5), the size that fills the LinkedIn feed on a pho
 
 <p align="center">
 Every issue tells you <b>what it is</b>, <b>which file to open</b>, <b>step-by-step what to do</b>, and <b>how to check it works</b>.<br>
-New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTING.md</b></a>, a 9-step guide to your first PR.
+New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTING.md</b></a>, a 9-step guide to your first PR.<br>
+📄 Prefer one printable page? <a href="docs/v1-tasks.pdf"><b>Download the v1 task list (PDF)</b></a>
 </p>
 
 **🧭 Which task fits you?**
