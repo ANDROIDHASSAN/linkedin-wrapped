@@ -58,7 +58,7 @@
     }
 
     check("ExportError keeps its code", new parse.ExportError("EMPTY", "x").code, "EMPTY");
-    check("SAMPLE_STATS has all 8 fields", Object.keys(SAMPLE_STATS).length, 8);
+    check("SAMPLE_STATS has all 9 fields", Object.keys(SAMPLE_STATS).length, 9);
     check("SAMPLE_STATS engagementRate ≈ engagements / impressions",
       Math.round(SAMPLE_STATS.engagements / SAMPLE_STATS.impressions * 1000) / 1000, SAMPLE_STATS.engagementRate);
 
@@ -91,6 +91,7 @@
     check("stats: fixture year 2026", stats.computeStats(raw, 2026), {
       year: 2026, impressions: 1810, engagements: 80, engagementRate: 80 / 1810,
       bestMonth: { month: "Mar", impressions: 1500 },
+      byMonth: [100, 0, 1500, 0, 0, 0, 0, 0, 0, 0, 210, 0],
       topPost: { url: "https://example.com/post/a", date: "2026-03-14", impressions: 1100, engagements: 60 },
       followers: { start: null, end: 2100, gained: 50 },
       activeDays: 4,

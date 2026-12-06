@@ -55,6 +55,50 @@ function card(gradient, who, year, body, extraClass = "") {
   return article;
 }
 
+// "That's N full cinemas 🍿": a row of emojis that pop in one by one (max 10, then "+").
+function emojiRow(emoji, count) {
+  const row = el("p", "emoji-row");
+  row.setAttribute("aria-hidden", "true");
+  const shown = Math.min(count, 10);
+  for (let k = 0; k < shown; k++) {
+    const e = el("span", null, emoji);
+    e.style.setProperty("--i", k);
+    row.append(e);
+  }
+  if (count > shown) row.append(el("b", null, "+"));
+  return row;
+}
+
+// 12 bars, one per month; the loudest one is highlighted with a 🔥.
+function monthBars(byMonth) {
+  const max = Math.max(...byMonth);
+  const chart = el("div", "months");
+  chart.setAttribute("aria-hidden", "true");
+  byMonth.forEach((v, k) => {
+    const bar = el("i", v === max ? "peak" : null);
+    bar.style.setProperty("--h", max ? v / max : 0);
+    bar.style.setProperty("--i", k);
+    bar.dataset.m = "JFMAMJJASOND"[k];
+    chart.append(bar);
+  });
+  return chart;
+}
+
+// Reactions floating around the photo on the first card.
+function orbit(who) {
+  const ring = el("div", "orbit");
+  ring.setAttribute("aria-hidden", "true");
+  ring.append(avatar(who, "av-xl"), ...["👍", "💬", "🔁", "❤️", "💡", "👏"].map((e, k) => {
+    const s = el("span", null, e);
+    s.style.setProperty("--a", `${k * 60}deg`);
+    return s;
+  }));
+  return ring;
+}
+
+const CINEMA_SEATS = 250;
+const BUS_SEATS = 50;
+
 const RARITY = { common: "⚪ Common", rare: "🔵 Rare", epic: "🟣 Epic", legendary: "🟡 Legendary" };
 const RARITY_BG = { common: "g-paper", rare: "g-blue", epic: "g-violet", legendary: "g-gold" };
 const BADGE_ICON = { impressions: "👁️", followers: "🤝", "engagement-rate": "💬" };
@@ -66,7 +110,7 @@ export function buildCards(stats, personality, badges, who = {}) {
   const cards = [];
 
   const hello = card("g-blue", who, y, [
-    avatar(who, "av-xl"),
+    orbit(who),
     el("p", "k", "LinkedIn Wrapped"),
     el("p", "mid", first ? `${first}'s ${y} on LinkedIn` : `Your ${y} on LinkedIn`),
     el("p", "s", "Tap or swipe to see your year."),
@@ -78,13 +122,15 @@ export function buildCards(stats, personality, badges, who = {}) {
     cards.push(card("g-night", who, y, [
       el("p", "k", `Impressions in ${y}`),
       counter("big", stats.impressions, fmt),
+      stadiums >= 1 && emojiRow("🏟️", stadiums),
       el("p", "s", stadiums >= 1 ? `About ${fmt(stadiums)} full Wankhede Stadium${stadiums > 1 ? "s" : ""} reading your posts.` : "Every big account started here."),
     ]));
   }
   if (stats.bestMonth) {
     cards.push(card("g-pink", who, y, [
-      el("p", "k", "Your loudest month"),
+      el("p", "k", "Your loudest month 🔥"),
       el("p", "big", stats.bestMonth.month),
+      stats.byMonth && monthBars(stats.byMonth),
       el("p", "s", `${fmt(stats.bestMonth.impressions)} impressions in one month.`),
     ]));
   }
@@ -124,14 +170,21 @@ export function buildCards(stats, personality, badges, who = {}) {
     cards.push(card("g-blue", who, y, [
       el("p", "k", "Followers gained"),
       counter("big", f.gained, (n) => `+${fmt(n)}`),
-      el("p", "s", f.end != null ? `You're at ${fmt(f.end)} followers now.` : "New people chose to hear from you."),
+      f.gained >= BUS_SEATS && emojiRow("🚌", Math.round(f.gained / BUS_SEATS)),
+      el("p", "s", [
+        f.gained >= BUS_SEATS ? `${fmt(Math.round(f.gained / BUS_SEATS))} full buses of new people.` : "New people chose to hear from you.",
+        f.end != null ? `You're at ${fmt(f.end)} now.` : "",
+      ].join(" ").trim()),
     ]));
   }
   if (stats.engagementRate != null) {
     cards.push(card("g-blush", who, y, [
       el("p", "k", "Engagement rate"),
       counter("big", stats.engagementRate, pct),
-      el("p", "s", `${fmt(stats.engagements)} likes, comments and shares.`),
+      stats.engagements >= CINEMA_SEATS && emojiRow("🍿", Math.round(stats.engagements / CINEMA_SEATS)),
+      el("p", "s", stats.engagements >= CINEMA_SEATS
+        ? `${fmt(stats.engagements)} likes, comments and shares. That fills ${fmt(Math.round(stats.engagements / CINEMA_SEATS))} cinemas.`
+        : `${fmt(stats.engagements)} likes, comments and shares.`),
     ]));
   }
   if (stats.activeDays) {
@@ -142,7 +195,15 @@ export function buildCards(stats, personality, badges, who = {}) {
     ]));
   }
   if (personality) {
+    const burst = el("div", "burst");
+    burst.setAttribute("aria-hidden", "true");
+    burst.append(...["✨", "🎉", "⭐", "✨", "🎊", "💫"].map((e, k) => {
+      const s = el("span", null, e);
+      s.style.setProperty("--a", `${k * 60 + 20}deg`);
+      return s;
+    }));
     cards.push(card("g-blush", who, y, [
+      burst,
       el("span", "tier", "Your LinkedIn personality"),
       el("p", "persona-emoji", personality.emoji),
       el("p", "mid", personality.name),
