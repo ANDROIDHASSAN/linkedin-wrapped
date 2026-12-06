@@ -96,7 +96,8 @@ function orbit(who) {
   return ring;
 }
 
-const CINEMA_SEATS = 250;
+const plural = (n, one, many) => `${fmt(n)} ${n === 1 ? one : many}`;
+const CINEMA_SEATS = 250; // whole venues only (Math.floor): never claim a bus or cinema that isn't full
 const BUS_SEATS = 50;
 
 const RARITY = { common: "⚪ Common", rare: "🔵 Rare", epic: "🟣 Epic", legendary: "🟡 Legendary" };
@@ -170,9 +171,9 @@ export function buildCards(stats, personality, badges, who = {}) {
     cards.push(card("g-blue", who, y, [
       el("p", "k", "Followers gained"),
       counter("big", f.gained, (n) => `+${fmt(n)}`),
-      f.gained >= BUS_SEATS && emojiRow("🚌", Math.round(f.gained / BUS_SEATS)),
+      f.gained >= BUS_SEATS && emojiRow("🚌", Math.floor(f.gained / BUS_SEATS)),
       el("p", "s", [
-        f.gained >= BUS_SEATS ? `${fmt(Math.round(f.gained / BUS_SEATS))} full buses of new people.` : "New people chose to hear from you.",
+        f.gained >= BUS_SEATS ? `${plural(Math.floor(f.gained / BUS_SEATS), "full bus", "full buses")} of new people.` : "New people chose to hear from you.",
         f.end != null ? `You're at ${fmt(f.end)} now.` : "",
       ].join(" ").trim()),
     ]));
@@ -181,9 +182,9 @@ export function buildCards(stats, personality, badges, who = {}) {
     cards.push(card("g-blush", who, y, [
       el("p", "k", "Engagement rate"),
       counter("big", stats.engagementRate, pct),
-      stats.engagements >= CINEMA_SEATS && emojiRow("🍿", Math.round(stats.engagements / CINEMA_SEATS)),
+      stats.engagements >= CINEMA_SEATS && emojiRow("🍿", Math.floor(stats.engagements / CINEMA_SEATS)),
       el("p", "s", stats.engagements >= CINEMA_SEATS
-        ? `${fmt(stats.engagements)} likes, comments and shares. That fills ${fmt(Math.round(stats.engagements / CINEMA_SEATS))} cinemas.`
+        ? `${fmt(stats.engagements)} likes, comments and shares. That fills ${plural(Math.floor(stats.engagements / CINEMA_SEATS), "cinema", "cinemas")}.`
         : `${fmt(stats.engagements)} likes, comments and shares.`),
     ]));
   }
