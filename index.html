@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>LinkedIn Wrapped: your LinkedIn year as story cards</title>
+  <meta name="description" content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share it in one tap. Your data never leaves your browser.">
+  <meta name="theme-color" content="#0d0b1e">
+
+  <meta property="og:title" content="LinkedIn Wrapped">
+  <meta property="og:description" content="Your LinkedIn year as swipeable story cards. No login, no server, no scraping.">
+  <meta property="og:type" content="website">
+
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- Libraries (pinned versions + integrity hashes). Bump only on purpose, in its own PR,
+       and recompute the hash: curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+          integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
+          crossorigin="anonymous" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"
+          integrity="sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C"
+          crossorigin="anonymous" defer></script>
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main>
+    <!-- Upload screen: issue #3 builds the drop zone here -->
+    <section id="upload" class="screen">
+      <p class="eyebrow">Your year, wrapped</p>
+      <h1><span class="grad">LinkedIn</span> Wrapped</h1>
+      <p class="lead">Drop your LinkedIn Analytics file. Swipe your story. Post it in one tap.</p>
+      <p class="privacy">🔒 Your file never leaves your browser.</p>
+
+      <div id="drop-zone" class="drop-zone" aria-live="polite">
+        <span class="badge">🚧 Being built in the open</span>
+        <p>The upload box lands here soon (<a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3">issue #3</a>).</p>
+      </div>
+
+      <p id="upload-error" class="error" role="alert" hidden></p>
+
+      <div class="actions">
+        <a class="btn primary" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">⭐ Star on GitHub</a>
+        <a class="btn" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">🙋 Pick a task</a>
+      </div>
+    </section>
+
+    <!-- Story player: issues #6 (player) and #7 (cards) render here -->
+    <section id="story" class="screen" hidden aria-label="Your LinkedIn Wrapped story"></section>
+  </main>
+
+  <footer>
+    Not affiliated with LinkedIn. ·
+    <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Open source</a> ·
+    <a href="tests.html">Checks</a>
+  </footer>
+</body>
+</html>
