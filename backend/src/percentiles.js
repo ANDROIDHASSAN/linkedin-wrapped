@@ -63,7 +63,8 @@ export async function readPercentileBuckets({ request, env }) {
     metrics[metric].total += row.n;
   }
 
-  const value = { ready: submissions >= 1000, submissions, metrics };
+  const ready = submissions >= 1000;
+  const value = ready ? { ready, submissions, metrics } : { ready };
   countsCache.set(year, { value, until: Date.now() + 60_000 });
   return json(value, 200, { "cache-control": "public, max-age=60" });
 }
