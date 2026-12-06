@@ -114,6 +114,17 @@ export async function createProfile(blobs, { name, personality, year }, token) {
   }
 }
 
+// The page link before anything is uploaded (GET /api/profile stores nothing), so the caption has it on the first tap.
+export async function profileUrl(name, token) {
+  if (!token) return null;
+  try {
+    const res = await fetch(`/api/profile?name=${encodeURIComponent(name ?? "")}`, { headers: { Authorization: `Bearer ${token}` } });
+    return res.ok ? (await res.json()).url : null;
+  } catch {
+    return null;
+  }
+}
+
 export const deleteProfile = (token) =>
   fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
 
@@ -138,7 +149,7 @@ export async function shareCard(makePngs, caption, makeLink = async () => null, 
   const phoneFiles = files.slice(0, 10);
   if (phone && navigator.canShare?.({ files: phoneFiles })) {
     // Share sheet first, upload in the background: waiting for the upload outlived the tap, so the
-    // sheet was refused and a second tap was needed. The cards ride in the post itself, so the caption keeps SITE.
+    // sheet was refused and a second tap was needed. The caption already has the page link (profileUrl) when signed in.
     const linking = makeLink(blobs);
     const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
     try {

@@ -163,6 +163,7 @@
     const allCaptions = [0, 0.25, 0.45, 0.65, 0.99].map((r) => caption.getCaption(SAMPLE_STATS, persona.getPersonality(SAMPLE_STATS), () => r));
     check("caption: every template under 300 characters", allCaptions.every((c) => c.length < 300), true);
     check("caption: at most 2 hashtags", allCaptions.every((c) => (c.match(/#\w+/g) ?? []).length <= 2), true);
+    check("caption: line 1 is the hook", allCaptions.every((c) => c.startsWith(`My LinkedIn wrap of ${SAMPLE_STATS.year}.\n`)), true);
     check("caption: has the tag line and the link", allCaptions.every((c) => c.includes("Tag 3 people") && c.includes(caption.SITE)), true);
     const bare = caption.getCaption({ year: 2026, impressions: 0, engagementRate: null, bestMonth: null, followers: null }, null, () => 0.5);
     check("caption: empty stats → safe fallback", /undefined|NaN|null/.test(bare) ? bare : "ok", "ok");
