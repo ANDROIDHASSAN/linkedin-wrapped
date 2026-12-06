@@ -116,26 +116,36 @@ function addShareButton(cards, caption, meta) {
     });
     return del;
   };
+  // The poster's 4 cards: the ones people read first, in this order, from whichever this year has.
+  const POSTER = ["Personality", "Impressions", "Followers", "Loudest month", "Engagement", "Active days", "Top post"];
+  const pickPoster = (blobs) => {
+    const label = (k) => cards[k].querySelector(".who small")?.textContent;
+    const ks = POSTER.map((l) => cards.findIndex((_, k) => label(k) === l)).filter((k) => k >= 0);
+    for (let k = 0; ks.length < 4 && k < cards.length; k++) if (!ks.includes(k)) ks.push(k);
+    return ks.slice(0, 4).map((k) => blobs[k]);
+  };
   const link = (href, textContent) => Object.assign(document.createElement("a"), { href, target: "_blank", rel: "noopener", textContent });
   button.addEventListener("click", async () => {
     button.disabled = true;
     clicked = true;
     tip.hidden = true;
     try {
-      const { result, composer, text } = await shareCard(makePngs, caption, makeLink);
+      const { result, composer, text } = await shareCard(makePngs, caption, makeLink, pickPoster);
+      const addPic = "Your cards picture is downloaded: add it with the photo button in the post box, so it shows big in the feed. ";
       // Images were ready in time → the click still counts and LinkedIn opens now. Otherwise the
       // browser blocks the tab, so the post is shown first and opens from a fresh click.
-      const tab = result === "linked" || result === "downloaded" ? window.open(composer, "_blank") : null;
+      const desk = result === "linked" || result === "downloaded";
+      const tab = desk ? window.open(composer, "_blank") : null;
       if (tab) tab.opener = null;
       tip.replaceChildren({
-        linked: tab ? "LinkedIn is open with your post ✅ Hit Post there. " : "Your post is ready ✅ ",
+        linked: tab ? `LinkedIn is open with your post ✅ ${addPic}Then hit Post. ` : "Your post is ready ✅ ",
         downloaded: `${cards.length} images downloaded and caption copied ✅ `,
         shared: "Shared ✅ ",
         retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
       }[result] ?? "");
-      if ((result === "linked" || result === "downloaded") && !tab) {
+      if (desk && !tab) {
         tip.append(link(composer, "Open LinkedIn →"));
-        showPost(text, composer, result === "linked" ? null : cards.length);
+        showPost(text, composer, result === "downloaded" ? cards.length : null, addPic);
       }
       if (share?.page) tip.append(" ", link(share.url, "See your page →"));
       if (share && result !== "retry") tip.append(" ", deleteButton());
@@ -156,7 +166,8 @@ function addShareButton(cards, caption, meta) {
 
 // Says what will happen before LinkedIn opens. The link is a fresh click, so the browser lets the tab open.
 // downloaded: number of card images saved (no share link), or null when the link carries them.
-function showPost(text, composer, downloaded) {
+// addPic: how to add the downloaded cards picture when there's a link.
+function showPost(text, composer, downloaded, addPic = "") {
   const dialog = Object.assign(document.createElement("dialog"), { className: "post-dialog" });
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
   const open = el("a", { className: "btn btn-blue", href: composer, target: "_blank", rel: "noopener", textContent: "Open LinkedIn" });
@@ -171,7 +182,7 @@ function showPost(text, composer, downloaded) {
     el("p", {
       textContent: downloaded
         ? `Your ${downloaded} card images are downloaded: drag them into the post, then press Post.`
-        : "Your cards show as a picture under your link. Nothing is posted until you press Post on LinkedIn.",
+        : `${addPic}Nothing is posted until you press Post on LinkedIn.`,
     }),
     el("div", { className: "post-actions" }),
   );
