@@ -1,7 +1,7 @@
 /* VOICE   occasion: a launch page for a year-end recap people want to post
    IDEA    the page behaves like the Wrapped story itself: flat colour cards with story progress bars
    PICTURE a full-width strip of five sample story cards under the title
-   COLOUR  white ground, ink #0e0e12, cobalt #2b3aff leads, coral #ff5b3a supports, lime #d4ff3f accent
+   COLOUR  white ground, ink #0e0e12, LinkedIn blue #0a66c2 leads, hot pink #ff5c8d supports, blush #ffe1ea soft accent
    TYPE    system display sans at 800 (SF Pro / Segoe UI Variable) + system text sans
    LAYOUT  laptop: title left, upload panel right, card strip full width beneath; phone: title, swipeable strip, upload */
 
@@ -12,9 +12,10 @@
   --soft: light-dark(#55565f, #a9aab4);
   --line: light-dark(#e4e4ea, #2a2a33);
   --panel: light-dark(#f4f4f7, #17171d);
-  --cobalt: #2b3aff;
-  --coral: #ff5b3a;
-  --lime: #d4ff3f;
+  --blue: #0a66c2;
+  --pink: #ff5c8d;
+  --pink-deep: #c2185b;
+  --blush: #ffe1ea;
   --night: #0e0e12;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
@@ -25,7 +26,7 @@
 html, body { margin: 0; }
 body { background: var(--bg); color: var(--ink); font: 17px/1.55 var(--font); overflow-x: clip; -webkit-font-smoothing: antialiased; }
 a { color: inherit; }
-:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; border-radius: 4px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; border-radius: 4px; }
 
 .band { padding-block: clamp(28px, 4vw, 64px); padding-left: max(5vw, 16px, env(safe-area-inset-left, 0px)); padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 1240px; margin: 0 auto; }
@@ -33,7 +34,7 @@ a { color: inherit; }
 /* Nav */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; }
 .mark { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
-.logo { width: 28px; height: 28px; border-radius: 7px; background: var(--cobalt); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 6px 5px 0; align-content: start; }
+.logo { width: 28px; height: 28px; border-radius: 7px; background: var(--blue); display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; padding: 6px 5px 0; align-content: start; }
 .logo i { height: 3px; border-radius: 2px; background: #fff; }
 .logo i + i { opacity: .45; }
 .nav-links { display: flex; gap: 20px; font-weight: 600; font-size: 15px; }
@@ -58,7 +59,7 @@ h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.0
 .soon { font-size: 14px; color: var(--soft); }
 .safe { display: flex; gap: 8px; align-items: flex-start; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
 .safe svg { flex: none; margin-top: 2px; }
-.error { color: var(--coral); font-weight: 700; margin: 12px 0 0; }
+.error { color: var(--pink-deep); font-weight: 700; margin: 12px 0 0; }
 
 /* Story card strip */
 .strip { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 8px 2px 18px; margin-top: clamp(28px, 4vw, 48px); scrollbar-width: none; }
@@ -73,20 +74,20 @@ h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.0
 .card .big { font-size: clamp(34px, 3.4vw, 46px); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 0 0 10px; white-space: nowrap; }
 .card .mid { font-size: clamp(24px, 2.2vw, 30px); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: 0 0 10px; }
 .card .s { font-size: 14px; line-height: 1.4; margin: 0; opacity: .9; }
-.c-cobalt { background: var(--cobalt); }
-.c-coral { background: var(--coral); }
-.c-lime { background: var(--lime); color: var(--night); }
+.c-blue { background: var(--blue); }
+.c-pink { background: var(--pink); color: var(--night); }
+.c-blush { background: var(--blush); color: var(--night); }
 .c-night { background: var(--night); box-shadow: inset 0 0 0 1.5px #2a2a33; }
 .c-white { background: #fff; color: var(--night); box-shadow: inset 0 0 0 1.5px #e4e4ea; }
-.tier { display: inline-block; align-self: flex-start; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--lime); color: var(--night); margin-bottom: 12px; }
-.c-lime .tier { background: var(--night); color: var(--lime); }
+.tier { display: inline-block; align-self: flex-start; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--pink); color: var(--night); margin-bottom: 12px; }
+.c-blush .tier { background: var(--blue); color: #fff; }
 .note { font-size: 14px; color: var(--soft); margin: 0; }
 
 /* How it works band */
-.how { background: var(--cobalt); color: #fff; }
+.how { background: var(--blue); color: #fff; }
 .how h2, .open h2 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 28px; max-width: 24ch; }
 .steps { display: grid; gap: 28px; }
-.step { border-top: 2px solid rgba(255, 255, 255, .35); padding-top: 18px; }
+.step { border-top: 3px solid var(--pink); padding-top: 18px; }
 .step h3 { font-size: 21px; letter-spacing: -.02em; margin: 0 0 6px; }
 .step p { margin: 0; color: rgba(255, 255, 255, .85); font-size: 16px; }
 .step code { font: 600 14px ui-monospace, Menlo, monospace; background: rgba(255, 255, 255, .15); padding: 1px 6px; border-radius: 5px; }
@@ -98,7 +99,7 @@ h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.0
 .fact b { white-space: nowrap; }
 .open p { color: var(--soft); max-width: 52ch; margin: 0 0 22px; }
 .ctas { display: flex; flex-wrap: wrap; gap: 12px; }
-.btn-cobalt { background: var(--cobalt); color: #fff; }
+.btn-blue { background: var(--blue); color: #fff; }
 
 footer { border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
