@@ -153,7 +153,8 @@ const BUS_SEATS = 50;
 const RARITY = { common: "Common", rare: "Rare", epic: "Epic", legendary: "Legendary" };
 const RARITY_BG = { common: "g-silver", rare: "g-ice", epic: "g-violet", legendary: "g-gold" };
 const BADGE_ICON = { impressions: "eye", followers: "people", "engagement-rate": "chat" };
-const PERSONA_ICON = { "viral-villain": "flame", "engagement-magnet": "magnet", "rising-star": "rocket", "consistency-machine": "cog", "silent-lurker": "eyes", "steady-builder": "bricks" };
+const PERSONA_ICON = { "viral-villain": "flame", "engagement-magnet": "magnet", "rising-star": "rocket", "consistency-machine": "cog", "silent-lurker": "eyes", "steady-builder": "bricks",
+  "aura-999": "spark", mogger: "stadium", "aura-farmer": "people", "main-character": "ticket", rizzler: "chat", "delulu-poster": "eye", "lowkey-goated": "globe" };
 
 // who: { name, photo } — both optional.
 export function buildCards(stats, personality, badges, who = {}) {

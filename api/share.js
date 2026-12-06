@@ -7,7 +7,7 @@ import { ID, TTL_DAYS, paths, json, error, sha256, readMeta, rateLimited, public
 const MAX_BYTES = 1024 * 1024;
 const isJpeg = (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
 // Only "The <Name> <emoji>" as the app sends it: this text ends up on a page under our domain.
-const PERSONALITY = /^The [A-Za-z ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u;
+const PERSONALITY = /^The [A-Za-z0-9 ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u;
 
 export async function POST(request) {
   const limited = rateLimited(request);
