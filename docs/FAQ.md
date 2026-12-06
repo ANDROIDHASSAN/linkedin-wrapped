@@ -14,7 +14,7 @@ No. LinkedIn Wrapped is an independent open-source project and is not affiliated
 
 ## Where do I get the analytics file?
 
-Use the [step-by-step export guide](../index.html#how-to-export). On LinkedIn, open Creator Analytics, choose the past 365 days, and export the `.xlsx` file.
+Use the [step-by-step export guide](https://linkedin-wrapped-nine.vercel.app/#how-to-export). On LinkedIn, open Creator Analytics, choose the past 365 days, and export the `.xlsx` file.
 
 ## Why can't I paste my profile link?
 
@@ -26,7 +26,7 @@ The current app does not label a partial export with text such as “Since March
 
 ## The Share button didn't attach my image. What should I do?
 
-Some browsers cannot share image files directly. The app then downloads the card and copies the caption; attach the downloaded image to your LinkedIn post yourself.
+On a laptop, or a phone browser that cannot share image files, the app downloads the cards, copies the caption, and opens a LinkedIn post box in a new tab. Paste the caption and attach the downloaded images yourself. If your browser blocks the new tab, use the link the app shows.
 
 ## Can I use it on my phone?
 

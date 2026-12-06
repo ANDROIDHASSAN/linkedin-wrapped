@@ -37,8 +37,8 @@ Use fake data only. Never attach a real LinkedIn export, profile photo, or accou
 
 ## Sharing
 
-- [ ] On a device that supports sharing files, Share opens the system share sheet with the card image.
-- [ ] On a browser without file sharing, Share downloads the image and copies the caption.
+- [ ] On a phone that supports sharing files, Share opens the system share sheet with the card image.
+- [ ] On a laptop (or a phone without file sharing), Share downloads the cards, copies the caption, and opens the LinkedIn post box in a new tab.
 - [ ] A failed image export shows a helpful error and the share button can be used again.
 - [ ] The exported image has the right card, photo, and final number values.
 
