@@ -70,6 +70,7 @@ export function computeStats(raw, year) {
     engagements,
     engagementRate: impressions ? engagements / impressions : null,
     bestMonth: impressions ? { month: MONTHS[best], impressions: byMonth[best] } : null,
+    byMonth, // impressions per month, Jan..Dec
     topPost: topPost(raw["TOP POSTS"], year),
     followers: followers(raw.FOLLOWERS, year),
     activeDays: days.filter((r) => num(r[1]) > 0).length,
