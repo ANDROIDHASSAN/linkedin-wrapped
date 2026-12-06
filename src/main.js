@@ -143,11 +143,19 @@ if (guide) {
   let step = 1;
   show(step);
   let timer = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : setInterval(() => show(step = step % 5 + 1), 2600);
-  guide.querySelectorAll("[data-step]").forEach((li) => li.addEventListener("click", () => {
-    clearInterval(timer); // the reader took over
-    timer = null;
-    show(step = Number(li.dataset.step));
-  }));
+  guide.querySelectorAll("[data-step]").forEach((li) => {
+    li.tabIndex = 0; // keyboard users can pick a step too (Enter / Space)
+    li.setAttribute("role", "button");
+    const pick = () => {
+      clearInterval(timer); // the reader took over
+      timer = null;
+      show(step = Number(li.dataset.step));
+    };
+    li.addEventListener("click", pick);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+    });
+  });
 }
 
 // Sections fade in as they scroll into view.
