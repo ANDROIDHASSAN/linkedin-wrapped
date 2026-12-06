@@ -163,7 +163,7 @@ photoInput.addEventListener("change", async () => {
 const guide = document.querySelector(".guide");
 if (guide) {
   const video = guide.querySelector(".mock-video");
-  const starts = [0, 1.5, 7.5, 9.3, 13.8]; // seconds where steps 1..5 begin in assets/export-guide.mp4
+  const starts = [0, 1.5, 8, 9.5, 13.5]; // seconds where steps 1..5 begin in assets/export-guide.mp4
   const stepAt = (t) => starts.findLastIndex((s) => t >= s) + 1;
   const sync = () => { guide.dataset.s = stepAt(video.currentTime); };
   video.addEventListener("timeupdate", sync);
