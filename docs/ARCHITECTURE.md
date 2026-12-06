@@ -142,7 +142,7 @@ export function getCaption(stats, personality)   // → "Turns out I'm The Risin
 
 // src/cards.js
 export function buildCards(stats, personality, badges)  // → HTMLElement[]
-export function startPlayer(container, cards, onClose)  // onClose: ✕ button or Esc
+export function startPlayer(container, cards, onClose)  // onClose: ✕ button or Esc → { current() }: the card on screen
 
 // src/share.js
 export async function cardToPng(cardElement)     // → Blob (image/png, 1080×1350)
@@ -191,6 +191,10 @@ flowchart TD
 ```
 
 Rules are checked **top to bottom; the first "yes" wins.** If a field is `null`, treat that question as "no".
+
+"Followers grew ≥ 50%" means `gained ≥ 0.5 × start`. The export has no start count (no unfollow data),
+so `start` is estimated as `end − gained`. Unfollows can only make the real start bigger, so the
+estimate never makes the rule easier to pass.
 
 **Badge rarity uses fixed numbers, never "top X%"**, because we have no data about other users.
 
