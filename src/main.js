@@ -8,6 +8,7 @@ import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard } from "./share.js";
+import { initAuth } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -20,6 +21,7 @@ document.documentElement.classList.add("js");
 // Who the cards are about. The name comes from LinkedIn's file name
 // (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
 const who = { name: null, photo: null };
+const google = { name: null, photo: null }; // from optional Google sign-in; the file name and a chosen photo win
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
@@ -46,7 +48,10 @@ export async function handleFile(file) {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
     const personality = getPersonality(stats);
     who.name = nameFromFile(file.name);
-    const cards = buildCards(stats, personality, getBadges(stats), who);
+    const cards = buildCards(stats, personality, getBadges(stats), {
+      name: who.name ?? google.name,
+      photo: who.photo ?? google.photo,
+    });
     const player = startPlayer(storyScreen, cards, closeStory);
     addShareButton(player, getCaption(stats, personality));
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
@@ -157,6 +162,22 @@ if (guide) {
     });
   });
 }
+
+// Optional Google sign-in: fills the name and photo on the cards.
+initAuth({
+  button: document.getElementById("sign-in"),
+  slot: document.getElementById("user-slot"),
+  onUser: async (user) => {
+    google.name = user?.name || null;
+    google.photo = null;
+    if (!user?.photoUrl) return;
+    try { // same 320px on-device copy as an uploaded photo, so the PNG export can draw it
+      google.photo = await photoToDataUrl(await (await fetch(user.photoUrl)).blob());
+    } catch (err) {
+      console.error(err); // no photo is fine: the cards fall back to initials
+    }
+  },
+});
 
 // Sections fade in as they scroll into view.
 const io = new IntersectionObserver((entries) => {
