@@ -1,6 +1,6 @@
 # Backend
 
-This folder contains the optional Cloudflare Worker API. The current API only has `GET /api/health`; no LinkedIn file or analytics data is sent to it.
+This folder contains the optional Cloudflare Worker API. Routes: `GET /api/health`, and share links (#35): `POST /api/share`, `DELETE /api/share/:id`, `GET /c/:id`, `GET /c/:id/image.jpg`. Share links store one card collage in R2 for 30 days; no LinkedIn file or analytics data is sent to the Worker.
 
 ## Requirements
 
@@ -17,6 +17,16 @@ npm run dev
 Wrangler starts the `dev` environment at `http://localhost:8787`. Check `http://localhost:8787/api/health` for `{"ok":true}`. The dev CORS allowlist includes `http://localhost:8000` and the production site.
 
 ## Deploy
+
+First time only, create the R2 buckets and a 30-day expiry rule (the Worker also refuses objects older than 30 days):
+
+```sh
+npx wrangler r2 bucket create linkedin-wrapped-cards
+npx wrangler r2 bucket create linkedin-wrapped-cards-dev
+npx wrangler r2 bucket lifecycle add linkedin-wrapped-cards expire-shares shares/ --expire-days 30
+```
+
+After the first deploy, put the Worker's `*.workers.dev` host into `/vercel.json` in place of `CHANGE-ME`.
 
 Log in to Cloudflare, then deploy the production environment:
 

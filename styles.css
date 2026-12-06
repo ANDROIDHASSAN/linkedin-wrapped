@@ -249,6 +249,9 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 #story:not([hidden]) { position: fixed; inset: 0; z-index: 10; display: grid; grid-template-rows: 1fr auto auto; place-items: center; gap: 12px; padding-bottom: max(16px, env(safe-area-inset-bottom)); outline: none; background: radial-gradient(50% 40% at 30% 30%, rgba(10, 102, 194, .35), transparent 70%), radial-gradient(45% 40% at 75% 70%, rgba(255, 92, 141, .28), transparent 70%), #07070b; }
 .story-stage { align-self: center; position: relative; width: min(100vw, calc((100svh - 110px) * 4 / 5)); aspect-ratio: 4 / 5; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: pointer; }
 .story-card { position: absolute; inset: 0; border-radius: clamp(0px, 3vw, 26px); visibility: hidden; box-shadow: 0 40px 100px -40px rgba(0, 0, 0, .8); }
+/* PNG export of a card that isn't on screen: its children inherit "hidden" and html-to-image copies that,
+   so the card is shown for the export, tucked behind the one on screen. */
+.story-card.exporting:not(.active) { visibility: visible; z-index: -1; }
 .story-card.active { visibility: visible; animation: drift 16s ease-in-out infinite alternate, enter .55s var(--ease); }
 @keyframes enter { from { opacity: 0; transform: scale(.94) translateY(12px); } }
 .story-card.active .card-body > *, .story-card.active .card-top { animation: rise .7s var(--ease) both; }
@@ -261,6 +264,8 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .story-share:disabled { opacity: .6; cursor: progress; }
 .story-tip { color: #fff; font-size: 15px; text-align: center; margin: 0 16px; max-width: 46ch; }
 .story-tip a { color: #fff; font-weight: 600; text-decoration: underline; }
+.story-note { color: rgba(255,255,255,.65); font-size: 13px; text-align: center; margin: 0 16px; max-width: 52ch; }
+.story-delete { background: none; border: 0; padding: 0; color: #fff; font: inherit; text-decoration: underline; cursor: pointer; opacity: .8; }
 .bars { display: flex; gap: 4px; }
 .bars i { flex: 1; height: 3px; border-radius: 2px; background: #fff; opacity: .3; transition: opacity .3s; }
 .bars i.on { opacity: 1; }
