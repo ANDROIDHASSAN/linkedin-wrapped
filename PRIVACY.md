@@ -1,28 +1,19 @@
 # Privacy
 
-This page describes what the current app and backend do. The LinkedIn analytics export is processed in your browser; it is not uploaded to the Worker.
+The LinkedIn analytics export is processed in your browser and is never uploaded to the Worker. Optional backend features are disabled until the site is configured with a Worker origin.
 
-## Current data flows
+## Data flows
 
 | Feature | Sent | Stored and for how long | How to delete |
 | --- | --- | --- | --- |
-| LinkedIn analytics export | Nothing. JavaScript reads the file in the browser. | The file and calculated values stay in the open page; the app does not persist them. | Close or reload the page. |
-| Optional photo | Nothing. The browser reads the selected image and embeds a resized copy in the card. | In page memory for the current session. | Close or reload the page. |
-| Google sign-in | Sign-in and account information are processed by Clerk and Google. The app receives a display name and optional photo URL and downloads the photo for the card; it does not send the analytics file or LinkedIn password. | The app stores only a `lw-signed-in` flag in browser local storage. Clerk account/session retention is managed by the project’s Clerk account and is not configured in this repository. | Sign out using the account menu; this clears the local flag. For deletion of the Clerk account record, contact the maintainer privately. |
-| Worker health check | No personal or analytics data. `GET /api/health` returns `{ "ok": true }`. | No database or request-body logs are configured. Cloudflare operates the Worker infrastructure under its own terms. | Nothing to delete. |
-| Rate limiting | For future write routes, the Worker uses Cloudflare's `CF-Connecting-IP` value only as the key to a per-route rate-limit binding. | The app does not write the IP to a database or logs. Cloudflare's configured 60-second rate-limit counters are approximate and scoped to a Cloudflare location. There are no write routes enabled yet. | No app record exists to delete. |
+| LinkedIn analytics export and calculated statistics | Nothing by default. The file is read in the browser. | In page memory for the current session. | Close or reload the page. |
+| Optional photo | Nothing. The browser reads it and embeds a resized copy in the card. | In page memory for the current session. | Close or reload the page. |
+| Google sign-in | Sign-in and account information are processed by Clerk and Google. The app receives a display name and optional photo URL; it does not send the analytics file or LinkedIn password. | The app stores a `lw-signed-in` flag in browser local storage. Clerk account/session retention is managed by the project’s Clerk account. | Sign out using the account menu. For deletion of the Clerk account record, contact the maintainer privately. |
+| Wrapped counter | After generating a Wrapped, the app sends its year and one of six personality IDs once per browser/year. It does not send the export or raw statistics. | D1 keeps aggregate total and personality counts. There is no per-browser record, so individual increments cannot be removed. | No individual record exists to delete. |
+| Share link (optional) | Only after confirmation, the currently displayed card as a PNG, its personality ID, and year. | R2 stores the image for up to 30 days. D1 stores the share ID, personality, year, creation/expiry times, and a SHA-256 hash of the deletion token. The raw token is returned once and kept in browser local storage for the delete control. | Use **Delete link** while the browser still has its token. Expired links are rejected immediately and a scheduled job removes their objects; R2 lifecycle cleanup is also configured for 30 days. Object deletion by lifecycle can take up to 24 hours after expiry. |
+| Percentile comparisons (optional) | Only broad categories for impressions, follower gains, and engagement rate. This is unchecked by default. | D1 stores per-year bucket aggregates and a submission total, not individual submissions. Counts are displayed only when the year has at least 1,000 opt-ins. The local browser flag prevents repeat submission for the same year. | Individual contributions cannot be removed from an aggregate. Old-year aggregates are pruned by the scheduled Worker task. |
+| Worker rate limiting | Cloudflare uses its edge client IP as a transient rate-limit key. | The app does not store or log request IPs, request bodies, or raw share tokens. Cloudflare operates the Worker infrastructure under its own terms. Its rate-limit counters are approximate and scoped to a Cloudflare location. | No application IP record exists to delete. |
 
-## Optional backend features
+The backend code and provisioning configuration are included in the repository, but production storage resources and the Worker origin must be configured by a maintainer before these optional requests can run. Add the exact deployed Worker origin to the page’s `connect-src` CSP and to the Worker CORS allowlist. The current CSP allows the project’s Clerk frontend domain and its [documented security resources](https://clerk.com/docs/guides/secure/best-practices/csp-headers); it does not allow an unknown Worker host.
 
-The following features are described in the architecture plan but are not implemented or enabled in the current Worker. No data for them is currently sent or stored, so retention and deletion are not applicable yet.
-
-| Planned feature | Planned data | Current status |
-| --- | --- | --- |
-| Anonymous Wrapped counter | Personality and year, counted as an increment; no per-user record planned | Not live; aggregate retention/reset schedule still needs a decision |
-| Share links | Card image, personality, year; planned 30-day expiry and deletion token | Not live; intended deletion by link owner or expiry |
-| Percentile comparisons | User-selected metric buckets, counted in aggregate; no per-user record planned | Not live; aggregate retention/reset schedule still needs a decision |
-| AI captions | Numeric stats and personality sent to a selected model | Not live; no model or API key is configured; the plan is not to store prompts or responses |
-
-The deployed Worker origin is not configured in the site yet. Before enabling frontend calls to it, add its exact origin to `connect-src` here and to the CORS allowlist in `backend/wrangler.toml`. The current CSP permits the Clerk sign-in host and its [documented security resources](https://clerk.com/docs/guides/secure/best-practices/csp-headers), plus the pinned page libraries; it does not permit an unknown Worker host.
-
-The app does not configure a separate analytics or advertising SDK. Clerk loads its sign-in and security resources when needed. The page also loads the pinned spreadsheet and image-export libraries from the CDNs named in `index.html`, and contributor avatars are loaded from GitHub when the Contributors page is opened; those services receive normal connection metadata such as the visitor's IP address and browser information.
+The app does not configure a separate analytics or advertising SDK. Clerk loads its sign-in and security resources when needed. The page also loads pinned spreadsheet and image-export libraries from the CDNs named in `index.html`; contributor avatars are loaded from GitHub when the Contributors page opens. Those services receive normal connection metadata such as the visitor’s IP address and browser information.

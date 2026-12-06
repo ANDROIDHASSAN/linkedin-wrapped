@@ -220,12 +220,14 @@ export function buildCards(stats, personality, badges, who = {}) {
   for (const b of badges ?? []) {
     const medal = el("div", `medal ${b.rarity}`, BADGE_ICON[b.id] ?? "🏅");
     medal.setAttribute("aria-hidden", "true");
-    cards.push(card("skyline", who, y, [
+    const badgeCard = card("skyline", who, y, [
       medal,
       el("span", "tier", `${RARITY[b.rarity]} badge`),
       el("p", "k", b.label),
       counter("big", b.value, b.id === "engagement-rate" ? pct : fmt),
-    ]));
+    ]);
+    badgeCard.dataset.badgeId = b.id;
+    cards.push(badgeCard);
   }
   cards.push(card("crowd", who, y, [
     el("p", "k", `That was your ${y}`),

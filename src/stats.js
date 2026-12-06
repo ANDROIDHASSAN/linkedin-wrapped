@@ -76,3 +76,17 @@ export function computeStats(raw, year) {
     activeDays: days.filter((r) => num(r[1]) > 0).length,
   };
 }
+
+// Send only coarse categories for opt-in comparisons; never send raw analytics values.
+export function percentileBuckets(stats) {
+  const bucket = (value, limits, labels) => {
+    if (value == null || !Number.isFinite(value)) return null;
+    const index = limits.findIndex((limit) => value < limit);
+    return labels[index === -1 ? labels.length - 1 : index];
+  };
+  return Object.fromEntries([
+    ["impressions", bucket(stats.impressions, [5000, 50000, 500000], ["under-5k", "5k-50k", "50k-500k", "500k-plus"])],
+    ["followers", bucket(stats.followers?.gained, [100, 1000, 10000], ["under-100", "100-1k", "1k-10k", "10k-plus"])],
+    ["engagementRate", bucket(stats.engagementRate, [0.02, 0.04, 0.08], ["under-2pct", "2-4pct", "4-8pct", "8pct-plus"])],
+  ].filter(([, value]) => value));
+}

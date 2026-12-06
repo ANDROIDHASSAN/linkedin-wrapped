@@ -1,38 +1,68 @@
 # Backend
 
-This folder contains the optional Cloudflare Worker API. The current API only has `GET /api/health`; no LinkedIn file or analytics data is sent to it.
+Optional Cloudflare Worker API for the Wrapped counter, aggregate percentile ranges, and expiring share links. The analytics export and raw calculated statistics stay in the browser. Frontend requests are disabled while the `linkedin-wrapped-api` meta value in the site HTML is blank.
 
 ## Requirements
 
 - Node.js 20 or later
-- A Cloudflare account only if you want to deploy
+- Wrangler 4 (installed by this package)
+- A Cloudflare account for remote D1/R2 provisioning and deployment
 
-## Install and run locally
+## Local development
+
+From this directory:
 
 ```sh
 npm install
+npx wrangler d1 migrations apply linkedin-wrapped-dev --local --env dev
 npm run dev
 ```
 
-Wrangler starts the `dev` environment at `http://localhost:8787`. Check `http://localhost:8787/api/health` for `{"ok":true}`. The dev CORS allowlist includes `http://localhost:8000` and the production site.
+Wrangler starts the Worker at `http://localhost:8787`. The local D1 database is created under Wrangler's local state. Local R2 bindings use Wrangler's local bucket simulation. Check `/api/health`; the app features require D1 and R2 bindings to be available.
 
-## Deploy
+To use the app with this local Worker, serve the site from `http://localhost:8000`, set `linkedin-wrapped-api` in `index.html` to `http://localhost:8787`, and add that origin to the local page's `connect-src` CSP. Restore the blank meta value before committing local-only configuration.
 
-Log in to Cloudflare, then deploy the production environment:
+## Provision production resources
+
+Create separate D1 databases and buckets for development and production. Copy the database IDs Wrangler prints into the matching `database_id` fields in `wrangler.toml`; the checked-in UUIDs are placeholders and remote migrations/deploys will fail until replaced.
 
 ```sh
 npx wrangler login
+npx wrangler d1 create linkedin-wrapped-dev
+npx wrangler d1 create linkedin-wrapped-production
+npx wrangler r2 bucket create linkedin-wrapped-shares-dev
+npx wrangler r2 bucket create linkedin-wrapped-shares-dev-preview
+npx wrangler r2 bucket create linkedin-wrapped-shares-production
+npx wrangler r2 bucket lifecycle add linkedin-wrapped-shares-production expire-shares shares/ --expire-days 30
+```
+
+Apply the schema to both remote databases after updating their IDs:
+
+```sh
+npx wrangler d1 migrations apply linkedin-wrapped-dev --remote --env dev
+npx wrangler d1 migrations apply linkedin-wrapped-production --remote --env production
+```
+
+Configure the R2 lifecycle rule for the dev bucket as well if you test remote dev share links. The Worker also rejects expired shares immediately and its hourly production scheduled task deletes expired D1 rows and R2 objects. Lifecycle deletion is a backup and may occur up to 24 hours after the configured expiry.
+
+## Deploy and connect the site
+
+Deploy only after provisioning the bindings above:
+
+```sh
 npm run deploy
 ```
 
-The production Worker uses the `linkedin-wrapped-api` name and allows the Vercel site origin. Deploying requires a Cloudflare account; this repository setup does not deploy anything automatically.
+Add the resulting exact Worker origin to the site `connect-src` CSP in `../index.html` and the CORS `ALLOWED_ORIGINS` value in `wrangler.toml`, then set the `linkedin-wrapped-api` meta value to that HTTPS origin. Those values are account-specific and are intentionally not guessed or checked in. Do not enable frontend requests before both allowlists match.
 
-## Routes, errors, CORS, and rate limits
+## Routes and privacy
 
-Add routes to the table in `src/index.js`. `src/http.js` provides JSON and error helpers, parameter matching (`:id`), the common 404/500 format, an origin allowlist, and the `rateLimit()` helper. Every `POST`, `PUT`, `PATCH`, or `DELETE` route must declare a rate-limit binding or router creation fails. Use only the route's rate-limit key and the Cloudflare-supplied client IP; never store or log that IP.
+- `POST /api/events/wrapped` increments the total and personality aggregates.
+- `GET /api/stats` returns the public aggregate counter.
+- `POST` and `GET /api/percentiles` accept coarse bucket IDs and return ranges only after 1,000 submissions for that year.
+- `POST /api/share` accepts one PNG up to 1 MB, a personality ID, and year. `GET /c/:id` serves preview metadata and `GET /c/:id/image.png` serves the card. `DELETE /api/share/:id` requires the one-time `X-Delete-Token`.
+- `GET /api/health` checks Worker availability.
 
-The bindings in `wrangler.toml` set per-minute limits for events (10), shares (5), percentiles (3), and captions (5). [Cloudflare's rate-limit counters](https://developers.cloudflare.com/workers/runtime-apis/bindings/rate-limit/) are approximate and scoped to a Cloudflare location, so they are abuse controls rather than strict global quotas. Update the bindings in both `dev` and `production` when changing a limit.
+Every write route has a Cloudflare rate-limit binding. CORS only grants the configured origin. Do not log request bodies, IPs, or raw share tokens. See [`../PRIVACY.md`](../PRIVACY.md) for retention and deletion details.
 
-## Local secrets
-
-Do not commit secrets. Put development-only values in `backend/.dev.vars`; `.dev.vars`, Wrangler state, and `node_modules` are ignored by Git. Use `wrangler secret put NAME --env production` for production secrets.
+Cloudflare rate-limit counters are approximate and scoped to a Cloudflare location, so they are abuse controls rather than strict global quotas. Keep development and production bindings separate.

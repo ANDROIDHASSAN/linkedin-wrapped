@@ -3,20 +3,32 @@
 //   file → parseExport → computeStats → getPersonality + getBadges → buildCards → startPlayer
 
 import { parseExport, ExportError } from "./parse.js";
-import { computeStats } from "./stats.js";
+import { computeStats, percentileBuckets } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard, COMPOSER_URL } from "./share.js";
 import { initAuth, isSignedIn, openSignIn } from "./auth.js";
+import { apiEnabled, apiRequest } from "./api.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
 const errorBox = document.getElementById("upload-error");
 const dropZone = document.getElementById("drop-zone");
 const fileInput = document.getElementById("file-input");
+let currentPlayer = null;
 
 document.documentElement.classList.add("js");
+
+if (apiEnabled) {
+  apiRequest("/api/stats").then(async (response) => {
+    if (!response?.ok) return;
+    const { total } = await response.json();
+    const counter = document.getElementById("wrapped-counter");
+    counter.textContent = `Wrapped stories made: ${Number(total).toLocaleString()}`;
+    counter.hidden = false;
+  }).catch(() => {});
+}
 
 // Who the cards are about. The name comes from LinkedIn's file name
 // (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
@@ -52,8 +64,13 @@ export async function handleFile(file) {
       name: who.name ?? google.name,
       photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
-    startPlayer(storyScreen, cards, closeStory);
+    currentPlayer = startPlayer(storyScreen, cards, closeStory);
     addShareButton(cards, getCaption(stats, personality));
+    if (apiEnabled) {
+      addShareLinkButton(stats, personality);
+      addPercentileOptIn(stats, cards);
+      recordWrappedEvent(stats.year, personality);
+    }
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -61,6 +78,134 @@ export async function handleFile(file) {
     closeStory();
     showError(err);
   }
+}
+
+function recordWrappedEvent(year, personality) {
+  const key = `lw-wrapped-event:${year}`;
+  if (localStorage.getItem(key)) return;
+  localStorage.setItem(key, "1");
+  apiRequest("/api/events/wrapped", {
+    method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ personality, year }),
+  }).catch(() => {});
+}
+
+function addShareLinkButton(stats, personality) {
+  const button = Object.assign(document.createElement("button"), {
+    type: "button", className: "btn btn-line story-share", textContent: "Create a share link for this card",
+  });
+  const status = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
+  status.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    if (!window.confirm("Create a public link to the card currently on screen? The card image, personality, and year will be uploaded and kept for up to 30 days.")) return;
+    button.disabled = true;
+    status.hidden = true;
+    try {
+      const image = await cardToPng(currentPlayer.current());
+      const form = new FormData();
+      form.append("image", image, "wrapped-card.png");
+      form.append("personality", personality.id);
+      form.append("year", String(stats.year));
+      const response = await apiRequest("/api/share", { method: "POST", body: form });
+      if (!response?.ok) throw new Error("Share creation failed");
+      const share = await response.json();
+      localStorage.setItem(`lw-share:${share.id}`, share.deleteToken);
+      status.textContent = `Link ready: ${share.url} `;
+      const copy = Object.assign(document.createElement("button"), { type: "button", textContent: "Copy link" });
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(share.url); copy.textContent = "Copied"; }
+        catch { copy.textContent = "Copy unavailable"; }
+      });
+      const remove = Object.assign(document.createElement("button"), { type: "button", textContent: "Delete link" });
+      remove.addEventListener("click", async () => {
+        remove.disabled = true;
+        try {
+          const deleted = await apiRequest(`/api/share/${encodeURIComponent(share.id)}`, { method: "DELETE", headers: { "X-Delete-Token": share.deleteToken } });
+          if (deleted?.ok) { localStorage.removeItem(`lw-share:${share.id}`); status.textContent = "Share link deleted."; }
+          else remove.disabled = false;
+        } catch { remove.disabled = false; }
+      });
+      const linkedin = Object.assign(document.createElement("a"), { href: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(share.url)}`, target: "_blank", rel: "noopener", textContent: "Share on LinkedIn" });
+      const open = Object.assign(document.createElement("a"), { href: share.url, target: "_blank", rel: "noopener", textContent: "Open link" });
+      status.append(copy, remove, linkedin, open);
+      status.hidden = false;
+    } catch {
+      status.textContent = "Could not create the share link. Please try again later.";
+      status.hidden = false;
+    } finally {
+      button.disabled = false;
+    }
+  });
+  storyScreen.append(button, status);
+}
+
+function addPercentileOptIn(stats, cards) {
+  const label = document.createElement("label");
+  label.className = "story-tip";
+  const checkbox = Object.assign(document.createElement("input"), { type: "checkbox" });
+  label.append(checkbox, " Help compare my year (optional). Only broad metric ranges are sent; contributions are aggregated and cannot be removed individually.");
+  const status = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
+  status.setAttribute("role", "status");
+  checkbox.addEventListener("change", async () => {
+    if (!checkbox.checked) return;
+    checkbox.disabled = true;
+    const key = `lw-percentiles:${stats.year}`;
+    try {
+      if (!localStorage.getItem(key)) {
+        const buckets = percentileBuckets(stats);
+        const response = await apiRequest(`/api/percentiles?year=${stats.year}`, {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ buckets }),
+        });
+        if (!response?.ok) throw new Error("Opt-in failed");
+        localStorage.setItem(key, JSON.stringify(buckets));
+      }
+      const response = await apiRequest(`/api/percentiles?year=${stats.year}`);
+      if (!response?.ok) throw new Error("Percentiles unavailable");
+      const result = await response.json();
+      if (!result.ready) {
+        status.textContent = "Comparisons appear once at least 1,000 people opt in.";
+        status.hidden = false;
+        return;
+      }
+      let submittedBuckets = null;
+      try { submittedBuckets = JSON.parse(localStorage.getItem(key)); } catch { /* older flag has no saved categories */ }
+      const shown = showPercentileRanges(cards, result, submittedBuckets);
+      status.textContent = shown ? "Comparison ranges are shown on your badge cards." : "No badge range has enough opted-in comparisons yet.";
+      status.hidden = false;
+    } catch {
+      status.textContent = "Could not load comparisons. You can try again later.";
+      status.hidden = false;
+      checkbox.disabled = false;
+    }
+  });
+  storyScreen.append(label, status);
+}
+
+function showPercentileRanges(cards, result, submittedBuckets) {
+  const specs = { impressions: "impressions", followers: "followers", engagementRate: "engagement-rate" };
+  let shown = 0;
+  for (const [id, badgeId] of Object.entries(specs)) {
+    const bucketNames = id === "impressions" ? ["under-5k", "5k-50k", "50k-500k", "500k-plus"]
+      : id === "followers" ? ["under-100", "100-1k", "1k-10k", "10k-plus"] : ["under-2pct", "2-4pct", "4-8pct", "8pct-plus"];
+    const bucket = submittedBuckets?.[id];
+    const index = bucketNames.indexOf(bucket);
+    if (index < 0) continue;
+    const data = result.metrics[id];
+    if (!data || data.total < 1000 || !data.buckets[bucket]) continue;
+    const below = bucketNames.slice(index + 1).reduce((sum, name) => sum + (data.buckets[name] ?? 0), 0);
+    const through = below + data.buckets[bucket];
+    const low = Math.floor((below / data.total * 100) / 5) * 5;
+    const high = Math.min(100, Math.ceil((through / data.total * 100) / 5) * 5);
+    const card = cards.find((item) => item.dataset.badgeId === badgeId);
+    if (!card) continue;
+    const note = document.createElement("p");
+    note.className = "s percentile-range";
+    note.textContent = `Estimated top ${low}–${high}% of opted-in members`;
+    card.querySelector(".card-body")?.append(note);
+    shown++;
+  }
+  return shown;
 }
 
 // Share (#10, #11): every card becomes a PNG, and all of them go into one LinkedIn post.
@@ -112,6 +257,7 @@ function addShareButton(cards, caption) {
 }
 
 function closeStory() {
+  currentPlayer = null;
   storyScreen.hidden = true;
   storyScreen.replaceChildren();
   uploadScreen.hidden = false;

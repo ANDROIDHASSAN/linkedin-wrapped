@@ -12,6 +12,38 @@ export function error(code, message, status = 400) {
   return json({ error: { code, message } }, status);
 }
 
+export async function readJsonBody(request, maxBytes = 4096) {
+  if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) return null;
+  const declared = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return null;
+
+  const reader = request.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) {
+        await reader.cancel();
+        return null;
+      }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
+
 export async function rateLimit(request, env, bindingName, routeName) {
   const binding = env[bindingName];
   if (!binding || typeof binding.limit !== "function") {
