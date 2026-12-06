@@ -52,8 +52,11 @@ function card(gradient, who, year, body, extraClass = "") {
   content.append(...body.filter(Boolean));
   inner.append(top, content, el("p", "foot", SITE));
   article.append(inner);
-  article.setAttribute("role", "img");
-  article.setAttribute("aria-label", [who.name ?? "LinkedIn Wrapped", `Wrapped ${year}`, ...body.filter(Boolean).map((item) => item.textContent)].filter(Boolean).join(". "));
+  // A named group, not role="img": screen readers still read the text inside (and can reach the
+  // "Open on LinkedIn" link), and skip the aria-hidden emoji rows instead of reading every 🏟️.
+  article.setAttribute("role", "group");
+  const title = body.find((n) => n?.classList?.contains("k") || n?.classList?.contains("tier"));
+  article.setAttribute("aria-label", `${who.name ?? "Your"} Wrapped ${year}${title ? `: ${title.textContent}` : ""}`);
   return article;
 }
 
