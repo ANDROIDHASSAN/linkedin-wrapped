@@ -92,6 +92,23 @@ h1 { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.02; letter-spacing: -.0
 .step p { margin: 0; color: rgba(255, 255, 255, .85); font-size: 16px; }
 .step code { font: 600 14px ui-monospace, Menlo, monospace; background: rgba(255, 255, 255, .15); padding: 1px 6px; border-radius: 5px; }
 
+/* Roadmap band: every feature links to its issue */
+.road { border-bottom: 1px solid var(--line); }
+.road h2 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.03em; line-height: 1.05; margin: 0 0 12px; max-width: 30ch; }
+.road-lead { color: var(--soft); max-width: 60ch; margin: 0 0 32px; }
+.road-cols { display: grid; gap: 32px; }
+.road h3 { margin: 0 0 8px; }
+.tag { display: inline-block; font-size: 13px; font-weight: 800; padding: 5px 12px; border-radius: 999px; }
+.tag-now { background: var(--blue); color: #fff; }
+.tag-next { background: var(--pink); color: var(--night); }
+.feats { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.feats a { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 13px 4px; border-bottom: 1px solid var(--line); text-decoration: none; font-size: 16px; }
+.feats a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.feats b { font: 700 14px ui-monospace, Menlo, monospace; color: var(--blue); white-space: nowrap; }
+.feats a:hover b { color: var(--pink-deep); }
+:root[data-theme=dark] .feats b { color: #6aa9ff; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) .feats b { color: #6aa9ff; } }
+
 /* Open source band */
 .open .cols { display: grid; gap: 28px; align-items: start; }
 .facts { display: grid; gap: 0; border-top: 1px solid var(--line); }
@@ -110,6 +127,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .hero { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 56px; }
   .strip { grid-auto-columns: minmax(0, 1fr); overflow: visible; }
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .road-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
   .open .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
 }
 @media (max-width: 899px) {
