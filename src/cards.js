@@ -20,8 +20,13 @@ function card(colour, { tag, kicker, big, mid, small }) {
   add("big", big);
   add("mid", mid);
   add("s", small);
+  add("foot", "linkedin-wrapped-nine.vercel.app"); // shows on the shared PNG too (#10)
   return el;
 }
+
+const RARITY = { common: "⚪ Common", rare: "🔵 Rare", epic: "🟣 Epic", legendary: "🟡 Legendary" };
+const RARITY_COLOUR = { common: "c-white", rare: "c-blue", epic: "c-night", legendary: "c-pink" };
+const badgeValue = (b) => (b.id === "engagement-rate" ? `${(b.value * 100).toFixed(1)}%` : fmt(b.value));
 
 export function buildCards(stats, personality, badges) {
   const cards = [card("c-blue", { kicker: "LinkedIn Wrapped", mid: `Your ${stats.year} on LinkedIn`, small: "Tap or swipe to see your year." })];
@@ -64,11 +69,10 @@ export function buildCards(stats, personality, badges) {
   if (stats.activeDays) {
     cards.push(card("c-pink", { kicker: "Days people saw your posts", big: fmt(stats.activeDays), small: "Out of 365. Consistency shows." }));
   }
-  // Personality (#8) and badges (#9) add their cards here once those functions exist.
   if (personality) cards.push(card("c-blush", { tag: "You are", mid: `${personality.emoji} ${personality.name}`, small: personality.line }));
-  for (const b of badges ?? []) cards.push(card("c-night", { tag: `${b.rarity} badge`, kicker: b.label, big: String(b.value) }));
+  for (const b of badges ?? []) cards.push(card(RARITY_COLOUR[b.rarity], { tag: `${RARITY[b.rarity]} badge`, kicker: b.label, big: badgeValue(b) }));
 
-  cards.push(card("c-night", { kicker: `That was your ${stats.year}`, mid: "Tag 3 people whose Wrapped you want to see.", small: "Sharing to LinkedIn lands soon (#10, #11)." }));
+  cards.push(card("c-night", { kicker: `That was your ${stats.year}`, mid: "Tag 3 people whose Wrapped you want to see.", small: "Tap Share to post your favourite card." }));
   return cards;
 }
 
@@ -89,7 +93,7 @@ export function startPlayer(container, cards, onClose = () => {}) {
   const stage = document.createElement("div");
   stage.className = "story-stage";
   stage.append(...cards);
-  container.replaceChildren(stage, bars, close);
+  container.replaceChildren(stage, bars, close); // the page can append more controls (Share) after this
   container.tabIndex = -1;
   container.focus();
 
@@ -117,4 +121,5 @@ export function startPlayer(container, cards, onClose = () => {}) {
   };
   close.addEventListener("click", onClose);
   show(0);
+  return { current: () => cards[i] };
 }

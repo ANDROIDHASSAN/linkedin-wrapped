@@ -4,7 +4,10 @@
 
 import { parseExport, ExportError } from "./parse.js";
 import { computeStats } from "./stats.js";
+import { getPersonality, getBadges } from "./persona.js";
+import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
+import { cardToPng, shareCard } from "./share.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -22,9 +25,10 @@ export async function handleFile(file) {
   errorBox.hidden = true;
   try {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
-    // Personality (#8) and badges (#9): call getPersonality(stats) / getBadges(stats) here once they exist.
-    const cards = buildCards(stats, null, []);
-    startPlayer(storyScreen, cards, closeStory);
+    const personality = getPersonality(stats);
+    const cards = buildCards(stats, personality, getBadges(stats));
+    const player = startPlayer(storyScreen, cards, closeStory);
+    addShareButton(player, getCaption(stats, personality));
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -32,6 +36,32 @@ export async function handleFile(file) {
     closeStory();
     showError(err);
   }
+}
+
+// Share (#10, #11): turns the card on screen into a PNG and shares it with the caption.
+function addShareButton(player, caption) {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: "Share this card" });
+  const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
+  tip.setAttribute("role", "status");
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    button.textContent = "Making your image…";
+    try {
+      const result = await shareCard(await cardToPng(player.current()), caption);
+      tip.textContent = result === "downloaded"
+        ? "Image downloaded and caption copied ✅ In LinkedIn, attach the image and post."
+        : result === "shared" ? "Shared ✅" : "";
+      tip.hidden = !tip.textContent;
+    } catch (err) {
+      tip.textContent = "Couldn't make the image. Please try again, or open an issue on GitHub.";
+      tip.hidden = false;
+      console.error(err);
+    } finally {
+      button.disabled = false;
+      button.textContent = "Share this card";
+    }
+  });
+  storyScreen.append(button, tip);
 }
 
 function closeStory() {

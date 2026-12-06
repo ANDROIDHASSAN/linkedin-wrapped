@@ -116,6 +116,34 @@
     const shown = [...allCards, ...allNull].map((c) => c.textContent).join(" ");
     check("cards: no undefined / NaN / null text", /undefined|NaN|null/.test(shown), false);
 
+    // ── Personality (#8): first matching rule wins, null = "no" ──
+    const base = { year: 2026, impressions: 10000, engagements: 200, engagementRate: 0.02, bestMonth: null,
+      topPost: { impressions: 1000 }, followers: { start: null, end: 1000, gained: 100 }, activeDays: 50 };
+    const who = (s) => persona.getPersonality({ ...base, ...s }).id;
+    check("persona: top post 40% of all → Viral Villain", who({ topPost: { impressions: 4000 } }), "viral-villain");
+    check("persona: 5% engagement → Engagement Magnet", who({ engagementRate: 0.05 }), "engagement-magnet");
+    check("persona: +500 on 1000 end (start ≈ 500) → Rising Star", who({ followers: { start: null, end: 1000, gained: 500 } }), "rising-star");
+    check("persona: 200 active days → Consistency Machine", who({ activeDays: 200 }), "consistency-machine");
+    check("persona: under 1,000 impressions → Silent Lurker", who({ impressions: 999, topPost: null }), "silent-lurker");
+    check("persona: nothing special → Steady Builder", who({}), "steady-builder");
+    check("persona: all nulls don't crash", persona.getPersonality({ year: 2026, impressions: 0, engagements: 0, engagementRate: null, bestMonth: null, topPost: null, followers: null, activeDays: 0 }).id, "silent-lurker");
+    check("persona: Villain wins over Magnet (order)", who({ topPost: { impressions: 5000 }, engagementRate: 0.09 }), "viral-villain");
+
+    // ── Badges (#9): fixed thresholds, boundary goes up, null left out ──
+    const rar = (s) => persona.getBadges(s).map((b) => `${b.id}:${b.rarity}`);
+    check("badges: boundaries go up", rar({ impressions: 5000, followers: { gained: 1000 }, engagementRate: 0.08 }), ["impressions:rare", "followers:epic", "engagement-rate:legendary"]);
+    check("badges: just below", rar({ impressions: 4999, followers: { gained: 99 }, engagementRate: 0.0199 }), ["impressions:common", "followers:common", "engagement-rate:common"]);
+    check("badges: null fields left out", rar({ impressions: 600000, followers: null, engagementRate: null }), ["impressions:legendary"]);
+
+    // ── Caption (#12): under 300 chars, ≤ 2 hashtags, every template, no null text ──
+    const allCaptions = [0, 0.25, 0.45, 0.65, 0.99].map((r) => caption.getCaption(SAMPLE_STATS, persona.getPersonality(SAMPLE_STATS), () => r));
+    check("caption: every template under 300 characters", allCaptions.every((c) => c.length < 300), true);
+    check("caption: at most 2 hashtags", allCaptions.every((c) => (c.match(/#\w+/g) ?? []).length <= 2), true);
+    check("caption: has the tag line and the link", allCaptions.every((c) => c.includes("Tag 3 people") && c.includes(caption.SITE)), true);
+    const bare = caption.getCaption({ year: 2026, impressions: 0, engagementRate: null, bestMonth: null, followers: null }, null, () => 0.5);
+    check("caption: empty stats → safe fallback", /undefined|NaN|null/.test(bare) ? bare : "ok", "ok");
+    check("caption: short numbers", [caption.short(1300), caption.short(123456), caption.short(2500000)], ["1,300", "123K", "2.5M"]);
+
     // ── Contributors page: bad entries in contributors.json are skipped, never shown ──
     const { cleanContributor } = await import("./src/contributors.js");
     check("contributor: valid entry kept", cleanContributor({ name: " Asha ", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/" }),
