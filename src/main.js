@@ -131,6 +131,33 @@ photoInput.addEventListener("change", async () => {
   }
 });
 
+// Export guide (#17): steps through the mock-up; clicking a step jumps to it.
+const guide = document.querySelector(".guide");
+if (guide) {
+  const cursor = guide.querySelector(".cursor");
+  const show = (step) => {
+    guide.dataset.s = step;
+    cursor.classList.remove("click");
+    setTimeout(() => cursor.classList.add("click"), 900); // "click" once the cursor arrives
+  };
+  let step = 1;
+  show(step);
+  let timer = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : setInterval(() => show(step = step % 5 + 1), 2600);
+  guide.querySelectorAll("[data-step]").forEach((li) => {
+    li.tabIndex = 0; // keyboard users can pick a step too (Enter / Space)
+    li.setAttribute("role", "button");
+    const pick = () => {
+      clearInterval(timer); // the reader took over
+      timer = null;
+      show(step = Number(li.dataset.step));
+    };
+    li.addEventListener("click", pick);
+    li.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+    });
+  });
+}
+
 // Sections fade in as they scroll into view.
 const io = new IntersectionObserver((entries) => {
   for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); }

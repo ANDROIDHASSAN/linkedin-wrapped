@@ -136,7 +136,53 @@
             </svg>
             <span>Read on your device. Never uploaded, no login, no tracking.</span>
           </div>
-          <br><a class="soon" href="#how">Don't have the file? Here's how to get it</a>
+          <br><a class="soon" href="#how-to-export">Don't have the file? Here's how to get it</a>
+        </div>
+      </section>
+
+      <!-- Export guide (#17): an animated mock-up with fake data, not a recording of a real account -->
+      <section class="band" id="how-to-export">
+        <div class="wrap guide" data-reveal>
+          <div class="guide-text">
+            <span class="tag tag-now">30 seconds</span>
+            <h2>How to get your file</h2>
+            <p>Easiest on a laptop. The button opens the right LinkedIn page with 365 days already picked.</p>
+            <ol class="guide-steps">
+              <li data-step="1"><b>Open LinkedIn Analytics</b><span>Use the button below, or go to your profile → Analytics → Post impressions.</span></li>
+              <li data-step="2"><b>Pick "Past 365 days"</b><span>The date menu at the top of the page.</span></li>
+              <li data-step="3"><b>Press Export</b><span>Top right, next to the date menu.</span></li>
+              <li data-step="4"><b>Press Confirm</b><span>A small <code>.xlsx</code> file downloads straight away.</span></li>
+              <li data-step="5"><b>Drop it here</b><span>Scroll up and drop that file in the box. Done.</span></li>
+            </ol>
+            <div class="ctas">
+              <a class="btn btn-blue" href="https://www.linkedin.com/analytics/creator/content/?metricType=IMPRESSIONS&amp;timeRange=past_365_days" target="_blank" rel="noopener">Open LinkedIn Analytics ↗</a>
+              <a class="btn btn-line" href="#start">I have the file</a>
+            </div>
+          </div>
+
+          <div class="mock" aria-hidden="true">
+            <div class="mock-bar"><i></i><i></i><i></i><span class="mock-url">linkedin.com/analytics/creator/content</span></div>
+            <div class="mock-body">
+              <div class="mock-side">
+                <span class="mock-av">YN</span><b>Your Name</b>
+                <span class="mock-nav">Overview</span><span class="mock-nav on">Content analytics</span><span class="mock-nav">Audience</span>
+              </div>
+              <div class="mock-main">
+                <div class="mock-top">
+                  <span class="mock-range"><span class="r7">Past 7 days</span><span class="r365">Past 365 days</span> ▾</span>
+                  <span class="mock-export">⤓ Export</span>
+                </div>
+                <div class="mock-menu"><span>Past 7 days</span><span>Past 28 days</span><span>Past 90 days</span><span class="hit">Past 365 days</span></div>
+                <div class="mock-card">
+                  <small>Impressions</small><b>12,345</b>
+                  <svg viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M0 55 C30 50 45 48 70 40 S120 30 140 26 170 12 200 6" fill="none" stroke="#0a66c2" stroke-width="2.5"/></svg>
+                </div>
+              </div>
+              <div class="mock-modal"><b>Export</b><p>Your file is ready to download.</p><span class="mock-btns"><span>Cancel</span><span class="hit">Confirm</span></span></div>
+              <div class="mock-toast">📄 AggregateAnalytics_Your Name_…xlsx <b>Downloaded</b></div>
+            </div>
+            <span class="cursor"></span>
+          </div>
         </div>
       </section>
 
