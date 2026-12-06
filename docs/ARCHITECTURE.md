@@ -10,9 +10,10 @@
 > The user drops one Excel file → JavaScript in their browser reads it → turns it into numbers →
 > turns the numbers into fun cards → the user shares a card on LinkedIn.
 
-There is **no server**. The website is just files (`.html`, `.css`, `.js`) that the browser downloads.
-All the work happens on the user's own computer or phone. That is why we can promise:
-**"your data never leaves your browser."**
+The core app is a static site. The LinkedIn export is parsed and calculated in the user's browser
+and is never uploaded. The optional share-link feature uses same-origin Vercel Functions and Vercel
+Blob to store a finished card collage after the user chooses to share it. See [`../PRIVACY.md`](../PRIVACY.md)
+for the exact data sent and retention period.
 
 ---
 
@@ -24,7 +25,7 @@ flowchart LR
     LI -->|2. file on disk| U
     U -->|3. drops file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in the browser"]
+    subgraph APP ["🌐 Browser app · export processed locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -33,13 +34,15 @@ flowchart LR
     end
 
     SH -->|4. posts image| FEED[(LinkedIn feed)]
+    SH -. optional collage upload for link preview .-> API[Vercel Function + Blob]
 ```
 
 **What lives where**
 
 | Thing | Where it runs | Why |
 |---|---|---|
-| Our HTML/CSS/JS files | GitHub Pages (static hosting, free) | No server code means nothing to hack, nothing to pay for |
+| Our HTML/CSS/JS files | Vercel (static frontend) | The browser app has no build step |
+| Optional share-link API | Vercel Functions and Vercel Blob | Stores only the user-selected card collage, personality and year |
 | The user's Excel file | Only in the user's browser memory | Privacy: we never receive it |
 | SheetJS, html-to-image | Loaded from a CDN | Ready-made libraries so we don't write an Excel reader |
 
@@ -266,137 +269,79 @@ parser exists, using `SAMPLE_STATS` above.
 | No backend **in v1** | Nothing to host, pay for, or leak | Node/Python server |
 | Vanilla JS, no framework | Beginners can contribute on day one; nothing to build | React / Next.js |
 | Fixed badge thresholds in v1 | We can't see other users' data; fake percentiles = lying | "Top 5%" |
-| v2 backend = Cloudflare Workers | JavaScript, serverless, free tier, database (D1) + file storage (R2) in one place; frontend stays on GitHub Pages | Express server on a VPS |
+| v2 share links = Vercel Functions + Blob | Uses the current Vercel deployment; the LinkedIn export stays in the browser | An unconfigured Cloudflare Worker/D1/R2 plan |
 
 ---
 
-## 11. v2: the backend (optional extras)
+## 11. Optional share links on Vercel
 
-v1 works with **no backend**. v2 adds a small serverless backend for things a browser can't do alone:
-a live counter, shareable links with a preview image, honest percentiles, and AI captions.
+The browser app reads and calculates from the LinkedIn export locally. The optional share-link feature
+uses Vercel Functions and Vercel Blob. The current product does not implement the planned live
+counter, percentiles, or AI caption endpoint.
 
-### 🔒 The backend's data rules (non-negotiable)
+### Data sent by the share-link feature
 
-1. **The LinkedIn export file and its rows never reach the backend.** Ever. Only the small things listed below.
-2. Everything except the anonymous counter is **opt-in**: the user clicks a button that says exactly what gets sent.
-3. **No names, no post links, no post text, no emails** in any request.
-4. **IP addresses are never stored** (not in the database, not in our logs). They're only used in memory for rate limiting.
-5. Everything stored has an **expiry** and a way to **delete** it.
+1. The .xlsx export and its parsed rows never leave the browser.
+2. When a user chooses **Share all cards on LinkedIn**, the browser creates one JPEG collage from the
+   finished cards and sends it with the personality and year to **POST /api/share**.
+3. The collage can contain the names, photos, and metrics visible on the cards. It does not send the
+   workbook or a separate raw stats object.
+4. Vercel Blob stores the collage and JSON metadata (including a SHA-256 hash of the delete token)
+   for up to 30 days. The delete token is returned to the browser and is not stored in plaintext.
+5. The share functions use Vercel's **x-real-ip** header only for an in-memory, per-function-instance
+   rate limit. The app does not persist or log the IP.
 
-| What the browser sends | When | Stored? |
-|---|---|---|
-| `{ personality, year }` | every time a Wrapped is generated | only as +1 to a counter |
-| card PNG + `{ personality, year }` | user clicks **Create share link** | yes, 30 days, deletable |
-| number **buckets** (e.g. impressions `"50k-500k"`) | user ticks **Compare me with others** | only as +1 to a bucket count |
-| the numbers in `stats` + personality | user clicks **✨ AI caption** | no, sent to the AI model and forgotten |
+See **PRIVACY.md** for the complete current data-flow table.
 
 ### Big picture
 
-```mermaid
+~~~mermaid
 flowchart LR
-    subgraph B ["🌐 Browser · GitHub Pages"]
-        APP[our app]
-    end
+    LI[(LinkedIn Analytics)] -->|export .xlsx| USER[User device]
+    USER -->|select file| APP[Browser app]
+    APP -->|parse, calculate, render| APP
+    APP -->|normal image share| FEED[LinkedIn feed]
+    APP -. optional: JPEG collage + personality + year .-> FN[Vercel Function]
+    FN -->|store privately, expire after 30 days| BLOB[Vercel Blob]
+    LI -->|fetch Open Graph preview| FN
+~~~
 
-    subgraph CF ["☁️ Cloudflare Worker · backend/"]
-        API[router + CORS + rate limit]
-        API --> EV["/api/events + /api/stats<br/>counters"]
-        API --> SH["/api/share + /c/:id<br/>share links"]
-        API --> PC["/api/percentiles<br/>honest top X%"]
-        API --> AI["/api/caption<br/>AI captions"]
-    end
+### Share-link flow
 
-    APP -->|tiny JSON, never the file| API
-    EV --> D1[(D1 database)]
-    PC --> D1
-    SH --> D1
-    SH --> R2[(R2 storage<br/>card PNGs)]
-    AI --> LLM{{"LLM API<br/>key is a secret"}}
-    LI[(LinkedIn)] -->|reads og:image| SH
-```
-
-### Share link flow
-
-```mermaid
+~~~mermaid
 sequenceDiagram
     actor User
     participant App as Browser app
-    participant W as Worker
-    participant R2
-    participant DB as D1
-    participant LI as LinkedIn
+    participant Fn as Vercel Function
+    participant Blob as Private Vercel Blob
+    participant LinkedIn
 
-    User->>App: clicks "Create share link" (opt-in)
-    App->>W: POST /api/share (card PNG + personality + year)
-    W->>R2: store PNG as shares/{id}.png
-    W->>DB: insert share row (id, hashed delete token, expires_at)
-    W-->>App: { id, url, deleteToken }
-    User->>LI: posts the link
-    LI->>W: GET /c/{id}
-    W-->>LI: HTML with og:image = /c/{id}/image.png
-    Note over LI: LinkedIn shows the card as the link preview
-```
+    User->>App: chooses Share all cards
+    App->>App: renders cards and makes one JPEG collage
+    App->>Fn: POST /api/share (image + personality + year)
+    Fn->>Blob: store collage and metadata (30-day TTL)
+    Fn-->>App: { id, url, deleteToken }
+    User->>LinkedIn: posts the link
+    LinkedIn->>Fn: GET /c/:id
+    Fn-->>LinkedIn: HTML with Open Graph image URL
+    User->>Fn: DELETE /api/share?id=:id + X-Delete-Token
+    Fn->>Blob: delete collage and metadata
+~~~
 
-### API
+### Current routes
 
-| Method | Path | Body / params | Returns |
+| Method | Path | Body / parameters | Result |
 |---|---|---|---|
-| GET | `/api/health` | — | `{ ok: true }` |
-| POST | `/api/events/wrapped` | `{ personality, year }` | `204` |
-| GET | `/api/stats` | — | `{ total, personalities: { "rising-star": 123, ... } }` |
-| POST | `/api/share` | form-data: `image` (PNG ≤ 1 MB), `personality`, `year` | `{ id, url, deleteToken }` |
-| GET | `/c/:id` | — | HTML page with Open Graph tags + "Get your own Wrapped" button |
-| GET | `/c/:id/image.png` | — | the PNG |
-| DELETE | `/api/share/:id` | header `X-Delete-Token` | `204` |
-| POST | `/api/percentiles` | `{ buckets: { impressions: "50k-500k", ... } }` | `204` |
-| GET | `/api/percentiles` | — | counts per bucket, or `{ ready: false }` if fewer than 1,000 entries |
-| POST | `/api/caption` | `{ stats, personality }` (numbers only) | `{ caption }` |
+| POST | **/api/share** | Form data: image (JPEG ≤ 1 MB), personality, year | Share ID, URL and one-time delete token |
+| DELETE | **/api/share?id=:id** | X-Delete-Token header | Deletes the private blobs |
+| GET | **/c/:id** | Rewritten to /api/c?id=:id | HTML with Open Graph metadata |
+| GET | **/c/:id/image.jpg** | Rewritten to /api/c?id=:id&img=1 | The collage JPEG |
 
-Errors always look like `{ "error": { "code": "RATE_LIMITED", "message": "..." } }`.
+The handlers live in **api/share.js** and **api/c.js**; rewrites are in **vercel.json**.
+**api/_share.js** contains shared Blob, hash, and rate-limit helpers.
 
-### Database (D1)
+### Original backend issues
 
-```sql
-CREATE TABLE counters           (name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE personality_counts (id   TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
-CREATE TABLE bucket_counts      (metric TEXT, bucket TEXT, n INTEGER NOT NULL DEFAULT 0,
-                                 PRIMARY KEY (metric, bucket));
-CREATE TABLE shares             (id TEXT PRIMARY KEY, delete_token_hash TEXT NOT NULL,
-                                 personality TEXT, year INTEGER,
-                                 created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
-```
-
-### Folder layout
-
-```
-backend/
-├── wrangler.toml        Worker config: D1 + R2 + rate-limit bindings, dev/prod envs
-├── migrations/          D1 SQL migrations (0001_init.sql, ...)
-├── src/
-│   ├── index.js         router: matches the path → calls a handler
-│   ├── http.js          JSON helpers, error format, CORS
-│   ├── events.js        /api/events, /api/stats
-│   ├── share.js         /api/share, /c/:id
-│   ├── percentiles.js   /api/percentiles
-│   └── caption.js       /api/caption
-└── test/                Vitest tests
-```
-
-### v2 task order
-
-```mermaid
-flowchart LR
-    T28["#28 Worker setup"] --> T29["#29 Deploy pipeline"] --> T41["#41 Monitoring"]
-    T28 --> T30["#30 Router + CORS"] --> T31["#31 Rate limiting"]
-    T28 --> T32["#32 D1 schema"]
-    T28 --> T39["#39 Backend tests"]
-    T31 --> T33["#33 Live counter"]
-    T32 --> T33 --> T34["#34 Personality %"]
-    T31 --> T35["#35 Share links API"]
-    T32 --> T35 --> T36["#36 Share link button"]
-    T31 --> T37["#37 Honest percentiles"]
-    T32 --> T37
-    T31 --> T38["#38 AI captions"]
-    T33 --> T40["#40 Privacy review"]
-    T35 --> T40
-```
+Issues #28–#41 were written for a Cloudflare Worker with D1 and R2. That plan is not the current
+share-link implementation. Check with a maintainer before starting those issues; the live routes
+and deployment in this section are the source of truth for the current app.\n

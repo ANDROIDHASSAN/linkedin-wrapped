@@ -2,7 +2,7 @@
 
 ## Is my data safe? Where does my LinkedIn file go?
 
-The `.xlsx` file is read in your browser and is not uploaded to our server. The page downloads its libraries from the CDNs listed in `index.html`. Google sign-in is handled by Clerk; signing in sends account information to that service, but the LinkedIn export is not part of the sign-in request.
+The `.xlsx` file is read in your browser and is never uploaded. The page downloads its libraries from the CDNs listed in `index.html`. Google sign-in is handled by Clerk; signing in sends account information to that service, but the LinkedIn export is not part of the sign-in request. If you choose **Share all cards on LinkedIn**, the finished collage and its personality/year are sent to Vercel to make a share link. The collage expires after 30 days and can be deleted in the same session.
 
 ## Do I need to log in to LinkedIn here?
 

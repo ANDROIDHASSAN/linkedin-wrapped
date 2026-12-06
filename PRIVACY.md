@@ -1,28 +1,35 @@
 # Privacy
 
-This page describes what the current app and backend do. The LinkedIn analytics export is processed in your browser; it is not uploaded to the Worker.
+This page describes the current site and its Vercel share-link functions. Your LinkedIn analytics
+export is read in your browser and is never uploaded.
 
 ## Current data flows
 
 | Feature | Sent | Stored and for how long | How to delete |
 | --- | --- | --- | --- |
-| LinkedIn analytics export | Nothing. JavaScript reads the file in the browser. | The file and calculated values stay in the open page; the app does not persist them. | Close or reload the page. |
-| Optional photo | Nothing. The browser reads the selected image and embeds a resized copy in the card. | In page memory for the current session. | Close or reload the page. |
-| Google sign-in | Sign-in and account information are processed by Clerk and Google. The app receives a display name and optional photo URL and downloads the photo for the card; it does not send the analytics file or LinkedIn password. | The app stores only a `lw-signed-in` flag in browser local storage. Clerk account/session retention is managed by the project’s Clerk account and is not configured in this repository. | Sign out using the account menu; this clears the local flag. For deletion of the Clerk account record, contact the maintainer privately. |
-| Share link (pressing **Share all cards on LinkedIn**) | One JPEG collage of your finished cards (1200×627, ≤ 1 MB), your personality name and the year. Never the analytics file or the raw numbers. | A private Vercel Blob store, for 30 days: after that the link stops working and the picture is deleted. | Press **Delete my link** under the Share button (same session), or wait 30 days. |
-| Worker health check | No personal or analytics data. `GET /api/health` returns `{ "ok": true }`. | No database or request-body logs are configured. Cloudflare operates the Worker infrastructure under its own terms. | Nothing to delete. |
-| Rate limiting | For future write routes, the Worker uses Cloudflare's `CF-Connecting-IP` value only as the key to a per-route rate-limit binding. | The app does not write the IP to a database or logs. Cloudflare's configured 60-second rate-limit counters are approximate and scoped to a Cloudflare location. There are no write routes enabled yet on the Worker; share links run as Vercel Functions instead. | No app record exists to delete. |
+| LinkedIn analytics export | Nothing. JavaScript reads the `.xlsx` file in the browser. | The file and calculated values stay in page memory for the session. | Close or reload the page. |
+| Optional photo | Nothing. The browser reads it and embeds a resized copy in the cards. | In page memory for the session. | Close or reload the page. |
+| Google sign-in | Clerk and Google process sign-in details. The app receives a display name and optional photo URL; the export and LinkedIn password are not part of the sign-in request. | The app stores a `lw-signed-in` flag in local storage. Clerk controls account/session retention. | Sign out to clear the local flag. Contact the maintainer about deleting the Clerk account record. |
+| Share link (pressing **Share all cards on LinkedIn**) | A JPEG collage of the finished cards (1200 × 627, ≤ 1 MB), including the names, photos, and metrics visible on those cards, plus personality and year. The workbook itself is never sent. | Private Vercel Blob storage holds the collage and metadata for up to 30 days. Metadata contains a hash of the delete token, not the token itself. | Press **Delete my link** under the Share button in the same session, or wait for the 30-day expiry. |
+| Share API rate limiting | The Vercel Function uses Vercel's `x-real-ip` header as an in-memory rate-limit key (five requests per minute). | The app does not persist or log the IP. The in-memory counter is per function instance and can be approximate across instances. | No persistent IP record exists in the app. |
 
-## Optional backend features
+## Planned features
 
-The following features are described in the architecture plan but are not implemented or enabled in the current Worker. No data for them is currently sent or stored, so retention and deletion are not applicable yet.
+These items are in the original backend plan but are not implemented in the current Vercel app.
+The app does not currently send or store data for them.
 
 | Planned feature | Planned data | Current status |
 | --- | --- | --- |
-| Anonymous Wrapped counter | Personality and year, counted as an increment; no per-user record planned | Not live; aggregate retention/reset schedule still needs a decision |
-| Percentile comparisons | User-selected metric buckets, counted in aggregate; no per-user record planned | Not live; aggregate retention/reset schedule still needs a decision |
-| AI captions | Numeric stats and personality sent to a selected model | Not live; no model or API key is configured; the plan is not to store prompts or responses |
+| Anonymous Wrapped counter | Personality and year, counted as an increment | Not live. |
+| Percentile comparisons | User-selected metric buckets, counted in aggregate | Not live. |
+| AI captions | Numeric stats and personality sent to a selected model | Not live. No provider or API key is configured. |
 
-Share links run as Vercel Functions on the site's own domain (`api/share.js`, `api/c.js`), so `connect-src 'self'` covers them. The rate limit uses the visitor IP that Vercel supplies, only as an in-memory counter for 60 seconds. The current CSP permits the Clerk sign-in host and its [documented security resources](https://clerk.com/docs/guides/secure/best-practices/csp-headers), plus the pinned page libraries; it does not permit an unknown Worker host.
+Share links run as Vercel Functions on the site's own domain (`api/share.js`, `api/c.js`), so
+`connect-src 'self'` covers them. The current CSP permits the Clerk sign-in host and its
+[documented security resources](https://clerk.com/docs/guides/secure/best-practices/csp-headers),
+along with the page's pinned libraries.
 
-The app does not configure a separate analytics or advertising SDK. Clerk loads its sign-in and security resources when needed. The page also loads the pinned spreadsheet and image-export libraries from the CDNs named in `index.html`, and contributor avatars are loaded from GitHub when the Contributors page is opened; those services receive normal connection metadata such as the visitor's IP address and browser information.
+The app does not configure an analytics or advertising SDK. Clerk loads its sign-in and security
+resources when needed. The page loads pinned spreadsheet and image-export libraries from the CDNs
+listed in `index.html`; contributor avatars load from GitHub on the Contributors page. Those
+services receive normal connection metadata such as IP address and browser information.
