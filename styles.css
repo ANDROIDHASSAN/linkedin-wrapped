@@ -258,6 +258,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
 .story-share { min-width: 210px; }
 .story-share:disabled { opacity: .6; cursor: progress; }
 .story-tip { color: #fff; font-size: 15px; text-align: center; margin: 0 16px; max-width: 46ch; }
+.story-tip a { color: #fff; font-weight: 600; text-decoration: underline; }
 .bars { display: flex; gap: 4px; }
 .bars i { flex: 1; height: 3px; border-radius: 2px; background: #fff; opacity: .3; transition: opacity .3s; }
 .bars i.on { opacity: 1; }

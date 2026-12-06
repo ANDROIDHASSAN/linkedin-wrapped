@@ -7,7 +7,7 @@ import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard } from "./share.js";
+import { cardToPng, shareCard, COMPOSER_URL } from "./share.js";
 import { initAuth, isSignedIn, openSignIn } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
@@ -52,8 +52,8 @@ export async function handleFile(file) {
       name: who.name ?? google.name,
       photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
-    const player = startPlayer(storyScreen, cards, closeStory);
-    addShareButton(player, getCaption(stats, personality));
+    startPlayer(storyScreen, cards, closeStory);
+    addShareButton(cards, getCaption(stats, personality));
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -63,27 +63,49 @@ export async function handleFile(file) {
   }
 }
 
-// Share (#10, #11): turns the card on screen into a PNG and shares it with the caption.
-function addShareButton(player, caption) {
-  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: "Share this card" });
+// Share (#10, #11): every card becomes a PNG, and all of them go into one LinkedIn post.
+const SHARE_LABEL = "Share all cards on LinkedIn";
+function addShareButton(cards, caption) {
+  const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: SHARE_LABEL });
   const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
   tip.setAttribute("role", "status");
+  let pngs = null; // made once; a second tap shares straight away
+  const makePngs = async () => {
+    if (pngs) return pngs;
+    const out = [];
+    for (const [k, card] of cards.entries()) {
+      button.textContent = `Making image ${k + 1} of ${cards.length}…`;
+      out.push(await cardToPng(card));
+    }
+    return (pngs = out);
+  };
   button.addEventListener("click", async () => {
     button.disabled = true;
-    button.textContent = "Making your image…";
+    tip.hidden = true;
     try {
-      const result = await shareCard(await cardToPng(player.current()), caption);
-      tip.textContent = result === "downloaded"
-        ? "Image downloaded and caption copied ✅ In LinkedIn, attach the image and post."
-        : result === "shared" ? "Shared ✅" : "";
+      const result = await shareCard(makePngs, caption);
+      const done = `${cards.length} images downloaded and caption copied ✅`;
+      tip.replaceChildren({
+        downloaded: `${done} In LinkedIn, drag the images into the post and hit Post.`,
+        blocked: `${done} `,
+        shared: "Shared ✅",
+        retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
+      }[result] ?? "");
+      if (result === "blocked") {
+        tip.append(Object.assign(document.createElement("a"), {
+          href: COMPOSER_URL + encodeURIComponent(caption), target: "_blank", rel: "noopener",
+          textContent: "Open LinkedIn and drag them into the post →",
+        }));
+      }
       tip.hidden = !tip.textContent;
     } catch (err) {
-      tip.textContent = "Couldn't make the image. Please try again, or open an issue on GitHub.";
+      pngs = null;
+      tip.textContent = "Couldn't make the images. Please try again, or open an issue on GitHub.";
       tip.hidden = false;
       console.error(err);
     } finally {
       button.disabled = false;
-      button.textContent = "Share this card";
+      button.textContent = SHARE_LABEL;
     }
   });
   storyScreen.append(button, tip);
