@@ -1,7 +1,7 @@
 // GET /c/:id            → page with Open Graph tags; LinkedIn shows og:image as the post preview.
 // GET /c/:id/image.jpg  → the collage. Both are rewrites in vercel.json onto this function.
 import { get } from "@vercel/blob";
-import { ID, paths, error, readMeta } from "./_share.js";
+import { paths, error, readMeta } from "./_share.js";
 
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // Short cache with no shared copy: "Delete my link" takes effect within minutes.
@@ -11,7 +11,10 @@ export async function GET(request) {
   const url = new URL(request.url);
   const id = url.searchParams.get("id") ?? "";
   if (url.searchParams.has("img")) {
-    const res = ID.test(id) ? await get(paths(id).jpg, { access: "private" }).catch(() => null) : null;
+    // The JSON is read uncached first: Blob's CDN can keep serving a deleted image for a while,
+    // so "Delete my link" only holds if the image follows the JSON.
+    const live = await readMeta(id);
+    const res = live ? await get(paths(id).jpg, { access: "private" }).catch(() => null) : null;
     if (res?.statusCode !== 200) return error("NOT_FOUND", "This share link doesn't exist or has expired.", 404);
     return new Response(res.stream, {
       headers: { "content-type": "image/jpeg", "cache-control": CACHE, "x-content-type-options": "nosniff" },
