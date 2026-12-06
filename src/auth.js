@@ -7,6 +7,9 @@
 const PUBLISHABLE_KEY = "pk_test_c2Vuc2libGUtdnVsdHVyZS05NzA2LmNsZXJrLmFjY291bnRzLmRldiQ";
 const DOMAIN = atob(PUBLISHABLE_KEY.split("_")[2]).slice(0, -1); // Clerk's Frontend API, e.g. x.clerk.accounts.dev
 const FLAG = "lw-signed-in"; // only "was signed in last time", so we know to load Clerk again
+// Storage can be blocked (private modes, strict settings): then we just don't remember, the page still works.
+const remember = (on) => { try { on ? localStorage.setItem(FLAG, "1") : localStorage.removeItem(FLAG); } catch {} };
+const remembered = () => { try { return localStorage.getItem(FLAG) === "1"; } catch { return false; } };
 
 function addScript(src, attrs = {}) {
   return new Promise((resolve, reject) => {
@@ -44,11 +47,11 @@ export function initAuth({ buttons, slot, onUser }) {
     const user = clerk.user;
     document.documentElement.classList.toggle("signed-in", Boolean(user));
     if (user) {
-      localStorage.setItem(FLAG, "1");
+      remember(true);
       if (!slot.childElementCount) clerk.mountUserButton(slot);
       onUser({ name: user.fullName, photoUrl: user.hasImage ? user.imageUrl : null });
     } else {
-      localStorage.removeItem(FLAG);
+      remember(false);
       if (slot.childElementCount) clerk.unmountUserButton(slot);
       onUser(null);
     }
@@ -67,5 +70,5 @@ export function initAuth({ buttons, slot, onUser }) {
     }
   };
   for (const button of buttons) button.addEventListener("click", () => signIn(button));
-  if (localStorage.getItem(FLAG)) loadClerk(render).catch(console.error);
+  if (remembered()) loadClerk(render).catch(console.error);
 }

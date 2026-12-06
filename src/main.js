@@ -21,7 +21,7 @@ document.documentElement.classList.add("js");
 // Who the cards are about. The name comes from LinkedIn's file name
 // (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
 const who = { name: null, photo: null };
-const google = { name: null, photo: null }; // from optional Google sign-in; the file name and a chosen photo win
+const google = { name: null, photo: null }; // from Google sign-in; the file name and a chosen photo win
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
@@ -50,7 +50,7 @@ export async function handleFile(file) {
     who.name = nameFromFile(file.name);
     const cards = buildCards(stats, personality, getBadges(stats), {
       name: who.name ?? google.name,
-      photo: who.photo ?? google.photo,
+      photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
     const player = startPlayer(storyScreen, cards, closeStory);
     addShareButton(player, getCaption(stats, personality));
@@ -164,19 +164,21 @@ if (guide) {
   });
 }
 
-// Optional Google sign-in: fills the name and photo on the cards.
+// Google sign-in (unlocks the upload box) also fills the name and photo on the cards.
+let googlePhotoUrl = null;
 initAuth({
   buttons: document.querySelectorAll("[data-sign-in]"),
   slot: document.getElementById("user-slot"),
-  onUser: async (user) => {
+  onUser: (user) => {
     google.name = user?.name || null;
-    google.photo = null;
-    if (!user?.photoUrl) return;
-    try { // same 320px on-device copy as an uploaded photo, so the PNG export can draw it
-      google.photo = await photoToDataUrl(await (await fetch(user.photoUrl)).blob());
-    } catch (err) {
-      console.error(err); // no photo is fine: the cards fall back to initials
-    }
+    const url = user?.photoUrl ?? null;
+    if (url === googlePhotoUrl) return; // Clerk calls this on every change; fetch each photo once
+    googlePhotoUrl = url;
+    // A promise, so an upload right after sign-in waits for it (handleFile awaits it).
+    // Same 320px on-device copy as an uploaded photo, so the PNG export can draw it.
+    google.photo = url
+      ? fetch(url).then((r) => r.blob()).then(photoToDataUrl).catch((err) => { console.error(err); return null; }) // no photo → initials
+      : null;
   },
 });
 
