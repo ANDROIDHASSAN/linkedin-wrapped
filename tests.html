@@ -107,6 +107,15 @@
     check("stats: zero impressions → rate and best month null, no crash", [zero.engagementRate, zero.bestMonth, zero.activeDays], [null, null, 0]);
     check("stats: other year counts nothing", stats.computeStats(raw, 2024).impressions, 0);
 
+    // ── Cards (#7): one card per known number, nulls skipped, never "undefined"/"NaN" on screen ──
+    const allCards = cards.buildCards(SAMPLE_STATS, null, []);
+    check("cards: sample stats → 8 cards", allCards.length, 8);
+    check("cards: no topPost → that card skipped", cards.buildCards({ ...SAMPLE_STATS, topPost: null }, null, []).length, 7);
+    const allNull = cards.buildCards({ year: 2026, impressions: 0, engagements: 0, engagementRate: null, bestMonth: null, topPost: null, followers: null, activeDays: 0 }, null, []);
+    check("cards: empty year → intro + outro only", allNull.length, 2);
+    const shown = [...allCards, ...allNull].map((c) => c.textContent).join(" ");
+    check("cards: no undefined / NaN / null text", /undefined|NaN|null/.test(shown), false);
+
     // ── Contributors page: bad entries in contributors.json are skipped, never shown ──
     const { cleanContributor } = await import("./src/contributors.js");
     check("contributor: valid entry kept", cleanContributor({ name: " Asha ", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/" }),

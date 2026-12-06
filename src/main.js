@@ -1,37 +1,44 @@
 // The glue: calls every other file in order and shows errors.
 // Flow (docs/ARCHITECTURE.md → section 3):
 //   file → parseExport → computeStats → getPersonality + getBadges → buildCards → startPlayer
-// Issue #3 wires the upload screen to handleFile().
 
 import { parseExport, ExportError } from "./parse.js";
 import { computeStats } from "./stats.js";
-import { getPersonality, getBadges } from "./persona.js";
 import { buildCards, startPlayer } from "./cards.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
 const errorBox = document.getElementById("upload-error");
+const dropZone = document.getElementById("drop-zone");
+const fileInput = document.getElementById("file-input");
 
 const MESSAGES = {
   WRONG_TYPE: "Please upload the .xlsx file from LinkedIn Analytics.",
-  NOT_LINKEDIN: "This doesn't look like a LinkedIn export. Here's how to get the right one →",
-  EMPTY: "Your LinkedIn year starts now ✨",
+  NOT_LINKEDIN: "This doesn't look like a LinkedIn Analytics export. Export it from LinkedIn → Analytics → Export.",
+  EMPTY: "Your LinkedIn year starts now ✨ This export has no activity yet.",
 };
 
 export async function handleFile(file) {
   errorBox.hidden = true;
   try {
-    const raw = await parseExport(file);
-    const stats = computeStats(raw, new Date().getFullYear());
-    const personality = getPersonality(stats);
-    const badges = getBadges(stats);
-    const cards = buildCards(stats, personality, badges);
-    uploadScreen.hidden = true;
+    const stats = computeStats(await parseExport(file), new Date().getFullYear());
+    // Personality (#8) and badges (#9): call getPersonality(stats) / getBadges(stats) here once they exist.
+    const cards = buildCards(stats, null, []);
+    startPlayer(storyScreen, cards, closeStory);
+    uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
-    startPlayer(storyScreen, cards);
+    storyScreen.focus();
   } catch (err) {
+    closeStory();
     showError(err);
   }
+}
+
+function closeStory() {
+  storyScreen.hidden = true;
+  storyScreen.replaceChildren();
+  uploadScreen.hidden = false;
+  fileInput.value = ""; // choosing the same file again still fires "change"
 }
 
 function showError(err) {
@@ -42,3 +49,16 @@ function showError(err) {
   errorBox.hidden = false;
   console.error(err);
 }
+
+// Upload screen (issue #3): the button and drag & drop both end in handleFile().
+document.getElementById("choose-file").addEventListener("click", () => fileInput.click());
+fileInput.addEventListener("change", () => fileInput.files[0] && handleFile(fileInput.files[0]));
+for (const type of ["dragenter", "dragover"]) {
+  dropZone.addEventListener(type, (e) => { e.preventDefault(); dropZone.classList.add("over"); });
+}
+dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
+dropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  dropZone.classList.remove("over");
+  if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+});
