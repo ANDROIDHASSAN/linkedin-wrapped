@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1350" preserveAspectRatio="xMidYMid slice">
+  <!-- Liquid neon background for the dark cards: glowing bands, blurred, then warped by turbulence. -->
+  <defs>
+    <filter id="warp" x="-20%" y="-20%" width="140%" height="140%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0035 0.005" numOctaves="1" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="260" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="5" result="core"/>
+      <feGaussianBlur in="d" stdDeviation="34" result="glow"/>
+      <feMerge><feMergeNode in="glow"/><feMergeNode in="core"/></feMerge>
+    </filter>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b6bff"/><stop offset=".5" stop-color="#9b3dff"/><stop offset="1" stop-color="#ff3d8b"/></linearGradient>
+    <linearGradient id="b" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00d9ff"/><stop offset=".55" stop-color="#2b4dff"/><stop offset="1" stop-color="#7a2bff"/></linearGradient>
+    <linearGradient id="c" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff7a2b"/><stop offset=".5" stop-color="#ff2f7a"/><stop offset="1" stop-color="#b03dff"/></linearGradient>
+  </defs>
+  <rect width="1080" height="1350" fill="#06060c"/>
+  <g filter="url(#warp)" fill="none" stroke-linecap="round">
+    <path d="M-120 260 C 200 80, 420 420, 700 240 S 1100 120, 1240 320" stroke="url(#b)" stroke-width="120"/>
+    <path d="M-120 420 C 180 300, 380 600, 720 430 S 1080 360, 1240 520" stroke="url(#a)" stroke-width="46"/>
+    <path d="M-160 980 C 160 820, 360 1180, 640 1010 S 1000 860, 1260 1060" stroke="url(#c)" stroke-width="150"/>
+    <path d="M-160 1160 C 220 1060, 420 1320, 700 1180 S 1040 1100, 1260 1260" stroke="url(#b)" stroke-width="60"/>
+    <path d="M900 -100 C 760 200, 1080 420, 880 700" stroke="url(#a)" stroke-width="90"/>
+    <path d="M-60 640 C 120 560, 180 780, 60 860" stroke="url(#c)" stroke-width="70"/>
+  </g>
+</svg>
