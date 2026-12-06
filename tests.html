@@ -11,6 +11,9 @@
     p.check { margin: 4px 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
     .fail { color: #b91c1c; }
   </style>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
+          integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
+          crossorigin="anonymous" defer></script>
 </head>
 <body>
   <h1>✅ Checks</h1>
@@ -60,6 +63,26 @@
       Math.round(SAMPLE_STATS.engagements / SAMPLE_STATS.impressions * 1000) / 1000, SAMPLE_STATS.engagementRate);
 
     // ── Add your checks below, one section per issue ──
+
+    // ── Parser (#4): fake export in fixtures/sample-export.js ──
+    const { SAMPLE_EXPORT, sampleFile } = await import("./fixtures/sample-export.js");
+    const errorCode = (p) => p.then(() => "no error", (e) => e.code ?? e.message);
+
+    check("cleanValue: '1,234' → 1234", parse.cleanValue("1,234"), 1234);
+    check("cleanValue: ' 42 ' → 42", parse.cleanValue(" 42 "), 42);
+    check("cleanValue: '' → null", parse.cleanValue(""), null);
+    check("cleanValue: '3/14/2026' → 2026-03-14", parse.cleanValue("3/14/2026").toISOString().slice(0, 10), "2026-03-14");
+    check("cleanValue: '47%' stays text", parse.cleanValue("47%"), "47%");
+
+    const raw = await parse.parseExport(sampleFile());
+    check("parse: all 5 sheets found", Object.keys(raw), ["DISCOVERY", "ENGAGEMENT", "MOST RECENT POSTS", "TOP POSTS", "FOLLOWERS"]);
+    check("parse: header row kept", raw.ENGAGEMENT[0], ["Date", "Impressions", "Engagements"]);
+    check("parse: a day row is cleaned", [raw.ENGAGEMENT[4][0].toISOString().slice(0, 10), raw.ENGAGEMENT[4][1], raw.ENGAGEMENT[4][2]], ["2026-03-14", 1200, 60]);
+    check("parse: followers total read", raw.FOLLOWERS[0], ["Total followers on 12/6/2026", 2100]);
+
+    check("parse: .csv → WRONG_TYPE", await errorCode(parse.parseExport(new File(["a,b"], "export.csv"))), "WRONG_TYPE");
+    check("parse: other workbook → NOT_LINKEDIN", await errorCode(parse.parseExport(sampleFile({ Sheet1: [["Name"], ["Asha"]] }, "budget.xlsx"))), "NOT_LINKEDIN");
+    check("parse: header only → EMPTY", await errorCode(parse.parseExport(sampleFile({ ...SAMPLE_EXPORT, ENGAGEMENT: [["Date", "Impressions", "Engagements"]] }))), "EMPTY");
 
     // ── Contributors page: bad entries in contributors.json are skipped, never shown ──
     const { cleanContributor } = await import("./src/contributors.js");
