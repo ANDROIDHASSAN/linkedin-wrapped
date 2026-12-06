@@ -41,8 +41,10 @@ function counter(cls, value, format) {
   return node;
 }
 
-function card(gradient, who, year, body, extraClass = "") {
-  const article = el("article", `card story-card ${gradient} ${extraClass}`.trim());
+// art: a background illustration in assets/art/ (by Pranaya Harshini Kandagadla).
+function card(art, who, year, body, extraClass = "") {
+  const article = el("article", `card story-card g-art ${extraClass}`.trim());
+  article.style.setProperty("--art", `url("assets/art/${art}.jpg")`);
   const inner = el("div", "card-in");
   const top = el("header", "card-top");
   const name = el("span", "who");
@@ -106,7 +108,6 @@ const CINEMA_SEATS = 250; // whole venues only (Math.floor): never claim a bus o
 const BUS_SEATS = 50;
 
 const RARITY = { common: "⚪ Common", rare: "🔵 Rare", epic: "🟣 Epic", legendary: "🟡 Legendary" };
-const RARITY_BG = { common: "g-paper", rare: "g-blue", epic: "g-violet", legendary: "g-gold" };
 const BADGE_ICON = { impressions: "👁️", followers: "🤝", "engagement-rate": "💬" };
 
 // who: { name, photo } — both optional.
@@ -115,7 +116,7 @@ export function buildCards(stats, personality, badges, who = {}) {
   const first = who.name?.split(/\s+/)[0];
   const cards = [];
 
-  const hello = card("g-blue", who, y, [
+  const hello = card("city", who, y, [
     orbit(who),
     el("p", "k", "LinkedIn Wrapped"),
     el("p", "mid", first ? `${first}'s ${y} on LinkedIn` : `Your ${y} on LinkedIn`),
@@ -125,7 +126,7 @@ export function buildCards(stats, personality, badges, who = {}) {
 
   if (stats.impressions) {
     const stadiums = Math.round(stats.impressions / STADIUM_SEATS);
-    cards.push(card("g-night", who, y, [
+    cards.push(card("stadium", who, y, [
       el("p", "k", `Impressions in ${y}`),
       counter("big", stats.impressions, fmt),
       stadiums >= 1 && emojiRow("🏟️", stadiums),
@@ -133,7 +134,7 @@ export function buildCards(stats, personality, badges, who = {}) {
     ]));
   }
   if (stats.bestMonth) {
-    cards.push(card("g-pink", who, y, [
+    cards.push(card("peak", who, y, [
       el("p", "k", "Your loudest month 🔥"),
       el("p", "big", stats.bestMonth.month),
       stats.byMonth && monthBars(stats.byMonth),
@@ -169,11 +170,11 @@ export function buildCards(stats, personality, badges, who = {}) {
       open.addEventListener("pointerup", (e) => e.stopPropagation()); // a tap on the link isn't "next card"
       body.push(open);
     }
-    cards.push(card("g-paper", who, y, body));
+    cards.push(card("skyline", who, y, body));
   }
   if (stats.followers?.gained) {
     const f = stats.followers;
-    cards.push(card("g-blue", who, y, [
+    cards.push(card("bridge", who, y, [
       el("p", "k", "Followers gained"),
       counter("big", f.gained, (n) => `+${fmt(n)}`),
       f.gained >= BUS_SEATS && emojiRow("🚌", Math.floor(f.gained / BUS_SEATS)),
@@ -184,7 +185,7 @@ export function buildCards(stats, personality, badges, who = {}) {
     ]));
   }
   if (stats.engagementRate != null) {
-    cards.push(card("g-blush", who, y, [
+    cards.push(card("crowd", who, y, [
       el("p", "k", "Engagement rate"),
       counter("big", stats.engagementRate, pct),
       stats.engagements >= CINEMA_SEATS && emojiRow("🍿", Math.floor(stats.engagements / CINEMA_SEATS)),
@@ -194,7 +195,7 @@ export function buildCards(stats, personality, badges, who = {}) {
     ]));
   }
   if (stats.activeDays) {
-    cards.push(card("g-pink", who, y, [
+    cards.push(card("city", who, y, [
       el("p", "k", "Days people saw your posts"),
       counter("big", stats.activeDays, fmt),
       el("p", "s", "Out of 365. Consistency shows."),
@@ -208,7 +209,7 @@ export function buildCards(stats, personality, badges, who = {}) {
       s.style.setProperty("--a", `${k * 60 + 20}deg`);
       return s;
     }));
-    cards.push(card("g-blush", who, y, [
+    cards.push(card("bridge", who, y, [
       burst,
       el("span", "tier", "Your LinkedIn personality"),
       el("p", "persona-emoji", personality.emoji),
@@ -219,14 +220,14 @@ export function buildCards(stats, personality, badges, who = {}) {
   for (const b of badges ?? []) {
     const medal = el("div", `medal ${b.rarity}`, BADGE_ICON[b.id] ?? "🏅");
     medal.setAttribute("aria-hidden", "true");
-    cards.push(card(RARITY_BG[b.rarity] ?? "g-night", who, y, [
+    cards.push(card("skyline", who, y, [
       medal,
       el("span", "tier", `${RARITY[b.rarity]} badge`),
       el("p", "k", b.label),
       counter("big", b.value, b.id === "engagement-rate" ? pct : fmt),
     ]));
   }
-  cards.push(card("g-night", who, y, [
+  cards.push(card("crowd", who, y, [
     el("p", "k", `That was your ${y}`),
     el("p", "mid", "Tag 3 people whose Wrapped you want to see."),
     el("p", "s", "Tap Share to post your favourite card."),

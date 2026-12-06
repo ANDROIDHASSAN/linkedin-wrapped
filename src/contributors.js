@@ -7,11 +7,13 @@ const LINKEDIN_URL = /^https:\/\/(www\.)?linkedin\.com\/in\/[A-Za-z0-9_%-]+\/?$/
 // Keeps only safe, valid fields. Returns null when the entry can't be shown.
 export function cleanContributor(entry) {
   if (!entry || typeof entry.name !== "string" || !entry.name.trim()) return null;
-  if (typeof entry.github !== "string" || !GITHUB_USER.test(entry.github)) return null;
+  const github = GITHUB_USER.test(entry.github ?? "") ? entry.github : null;
+  const linkedin = LINKEDIN_URL.test(entry.linkedin ?? "") ? entry.linkedin : null;
+  if (!github && !linkedin) return null; // need at least one profile to link to
   return {
     name: entry.name.trim().slice(0, 60),
-    github: entry.github,
-    linkedin: LINKEDIN_URL.test(entry.linkedin ?? "") ? entry.linkedin : null,
+    github,
+    linkedin,
     role: typeof entry.role === "string" ? entry.role.trim().slice(0, 40) : "Contributor",
   };
 }
@@ -27,11 +29,19 @@ function link(href, text) {
 function card(c) {
   const li = document.createElement("li");
   li.className = "person";
-  const img = document.createElement("img");
-  img.src = `https://github.com/${c.github}.png?size=240`;
-  img.alt = `Photo of ${c.name}`;
-  img.width = img.height = 120;
-  img.loading = "lazy";
+  let img;
+  if (c.github) {
+    img = document.createElement("img");
+    img.src = `https://github.com/${c.github}.png?size=240`;
+    img.alt = `Photo of ${c.name}`;
+    img.width = img.height = 120;
+    img.loading = "lazy";
+  } else {
+    img = document.createElement("span"); // no GitHub photo: show their initial instead
+    img.className = "initial";
+    img.textContent = c.name[0].toUpperCase();
+    img.setAttribute("aria-hidden", "true");
+  }
   const name = document.createElement("h2");
   name.textContent = c.name;
   const role = document.createElement("p");
@@ -39,7 +49,7 @@ function card(c) {
   role.textContent = c.role;
   const links = document.createElement("p");
   links.className = "links";
-  links.append(link(`https://github.com/${c.github}`, "GitHub"));
+  if (c.github) links.append(link(`https://github.com/${c.github}`, "GitHub"));
   if (c.linkedin) links.append(link(c.linkedin, "LinkedIn"));
   li.append(img, name, role, links);
   return li;
