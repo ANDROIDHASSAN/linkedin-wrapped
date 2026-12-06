@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LinkedIn Wrapped: checks</title>
+  <style>
+    body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #111827; }
+    h1 { margin-bottom: 4px; }
+    #summary { font-weight: 700; margin: 8px 0 20px; }
+    p.check { margin: 4px 0; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+    .fail { color: #b91c1c; }
+  </style>
+</head>
+<body>
+  <h1>✅ Checks</h1>
+  <p>Every logic file adds its checks below. All must be green before a PR. Run with
+  <code>python3 -m http.server 8000</code> (or Live Server) and open <code>/tests.html</code>.</p>
+  <div id="summary"></div>
+  <div id="results"></div>
+
+  <script type="module">
+    import { SAMPLE_STATS } from "./fixtures/sample-stats.js";
+    import * as parse from "./src/parse.js";
+    import * as stats from "./src/stats.js";
+    import * as persona from "./src/persona.js";
+    import * as caption from "./src/caption.js";
+    import * as cards from "./src/cards.js";
+    import * as share from "./src/share.js";
+
+    let passed = 0, failed = 0;
+    const results = document.getElementById("results");
+
+    // check(name, actual, expected): compares with JSON, so it works for numbers, strings, arrays and objects.
+    function check(name, actual, expected) {
+      const ok = JSON.stringify(actual) === JSON.stringify(expected);
+      ok ? passed++ : failed++;
+      const p = document.createElement("p");
+      p.className = ok ? "check" : "check fail";
+      p.textContent = `${ok ? "✅" : "❌"} ${name}` + (ok ? "" : `: expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`);
+      results.append(p);
+    }
+
+    // ── Foundation (#2): every file exports its contract (docs/ARCHITECTURE.md → section 5) ──
+    const contract = {
+      parse: [parse, ["parseExport", "ExportError"]],
+      stats: [stats, ["computeStats"]],
+      persona: [persona, ["getPersonality", "getBadges"]],
+      caption: [caption, ["getCaption"]],
+      cards: [cards, ["buildCards", "startPlayer"]],
+      share: [share, ["cardToPng", "shareCard"]],
+    };
+    for (const [file, [mod, names]] of Object.entries(contract)) {
+      for (const name of names) check(`${file}.js exports ${name}`, typeof mod[name], "function");
+    }
+
+    check("ExportError keeps its code", new parse.ExportError("EMPTY", "x").code, "EMPTY");
+    check("SAMPLE_STATS has all 8 fields", Object.keys(SAMPLE_STATS).length, 8);
+    check("SAMPLE_STATS engagementRate ≈ engagements / impressions",
+      Math.round(SAMPLE_STATS.engagements / SAMPLE_STATS.impressions * 1000) / 1000, SAMPLE_STATS.engagementRate);
+
+    // ── Add your checks below, one section per issue ──
+
+    document.getElementById("summary").textContent =
+      failed ? `❌ ${failed} failed, ${passed} passed` : `✅ All ${passed} checks passed`;
+  </script>
+</body>
+</html>
