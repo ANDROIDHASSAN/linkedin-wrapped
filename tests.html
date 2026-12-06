@@ -115,6 +115,11 @@
     check("cards: empty year → intro + outro only", allNull.length, 2);
     const shown = [...allCards, ...allNull].map((c) => c.textContent).join(" ");
     check("cards: no undefined / NaN / null text", /undefined|NaN|null/.test(shown), false);
+    const named = cards.buildCards(SAMPLE_STATS, null, [], { name: "Asha Rao", photo: "data:image/png;base64,iVBORw0KGgo=" });
+    check("cards: first name on the intro", named[0].querySelector(".mid").textContent, "Asha's 2026 on LinkedIn");
+    check("cards: photo on every card", named.every((c) => c.querySelector(".card-top img")?.src.startsWith("data:image/png")), true);
+    check("cards: no photo → initials", cards.buildCards(SAMPLE_STATS, null, [], { name: "Asha Rao" })[0].querySelector(".av").textContent, "AR");
+    check("cards: numbers keep their final text for the PNG", allCards[1].querySelector("[data-final]").dataset.final, (123456).toLocaleString());
 
     // ── Personality (#8): first matching rule wins, null = "no" ──
     const base = { year: 2026, impressions: 10000, engagements: 200, engagementRate: 0.02, bestMonth: null,

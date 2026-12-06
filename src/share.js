@@ -5,12 +5,15 @@ export const COMPOSER_URL = "https://www.linkedin.com/feed/?shareActive=true&tex
 
 export async function cardToPng(cardElement) {
   await document.fonts.ready; // otherwise the PNG can use a fallback font
+  // Capture the final numbers, never a frame of the count-up (#7).
+  for (const node of cardElement.querySelectorAll("[data-final]")) node.textContent = node.dataset.final;
   const { width, height } = cardElement.getBoundingClientRect();
   return globalThis.htmlToImage.toBlob(cardElement, {
     width, height,
     canvasWidth: 1080, canvasHeight: 1350, // LinkedIn portrait (4:5)
     pixelRatio: 1,
-    style: { visibility: "visible", borderRadius: "0" },
+    filter: (node) => !node.classList?.contains("post-open"), // a link can't be clicked in an image
+    style: { visibility: "visible", borderRadius: "0", animation: "none", transform: "none", opacity: "1" },
   });
 }
 
