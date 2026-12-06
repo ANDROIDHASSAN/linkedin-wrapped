@@ -47,6 +47,30 @@ export async function collage(blobs) {
   return new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.85)); // JPEG keeps it well under the 1 MB limit
 }
 
+// LinkedIn shows a link's preview as a small thumbnail in normal posts (since 2024); only a picture
+// put in the post itself shows full width. So on a laptop the best cards go on one 4:5 poster
+// (1080×1350, 2×2, the biggest shape the feed shows), downloaded to add with the post box's photo button.
+// (Not the clipboard: LinkedIn's post box doesn't reliably take a pasted image.)
+export async function poster(blobs) {
+  const W = 1080, H = 1350, G = 24, w = (W - 3 * G) / 2, h = w * 1.25;
+  const canvas = Object.assign(document.createElement("canvas"), { width: W, height: H });
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#0b1020";
+  ctx.fillRect(0, 0, W, H);
+  const y0 = (H - 2 * h - G) / 2;
+  const imgs = await Promise.all(blobs.slice(0, 4).map((b) => createImageBitmap(b)));
+  imgs.forEach((img, k) => {
+    const x = G + (k % 2) * (w + G), y = y0 + Math.floor(k / 2) * (h + G);
+    ctx.save();
+    ctx.beginPath();
+    ctx.roundRect(x, y, w, h, 22);
+    ctx.clip();
+    ctx.drawImage(img, x, y, w, h);
+    ctx.restore();
+  });
+  return new Promise((ok) => canvas.toBlob(ok, "image/png"));
+}
+
 // Share link (#36): uploads the collage (never the analytics file), gets back /c/:id.
 // Same-origin Vercel function: api/share.js. Returns { id, url, deleteToken } or null.
 export async function createShareLink(blobs, { personality, year }) {
@@ -97,21 +121,21 @@ export const deleteProfile = (token) =>
 // phone → share sheet with every card attached (pick LinkedIn, the app opens the post with them in);
 // laptop → the caption carries the person's own /c/:id link, LinkedIn's post box opens with it, and
 // the preview shows all their cards. No link (Worker down) → download every card like before.
-// makePngs: async () => Blob[]; makeLink: async (blobs) => url | null.
-// Returns { result, composer, text }: result is "shared", "cancelled", "retry" (share sheet needs a fresh
-// tap), "linked" or "downloaded". On a laptop nothing opens here: making the images outlives the click, so
+// makePngs: async () => Blob[]; makeLink: async (blobs) => url | null; pickPoster: (blobs) => Blob[] (4 cards).
+// Returns { result, composer, text }. result: result is "shared", "cancelled", "retry" (share sheet needs a fresh
+// tap), "linked" (link in the caption + poster downloaded) or "downloaded" (no link: every card downloaded). On a laptop nothing opens here: making the images outlives the click, so
 // Chrome would block the tab. The page shows the post first and opens LinkedIn from a fresh click.
-export async function shareCard(makePngs, caption, makeLink = async () => null) {
+export async function shareCard(makePngs, caption, makeLink = async () => null, pickPoster = (b) => b) {
   // Copy now, while the click still counts: after the images are made the browser may refuse.
   // (The LinkedIn tab can't be opened early either: html-to-image waits on requestAnimationFrame,
   // which stops in a background tab, so the images would never finish.)
   navigator.clipboard?.writeText(caption).catch(() => {});
+  const phone = matchMedia("(pointer: coarse)").matches; // desktop share sheets (macOS) have no LinkedIn
   const blobs = [].concat(await makePngs());
   const url = await makeLink(blobs);
   const text = url ? caption.replace(SITE, url) : caption;
   const composer = COMPOSER_URL + encodeURIComponent(text);
   const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
-  const phone = matchMedia("(pointer: coarse)").matches; // desktop share sheets (macOS) have no LinkedIn
   if (phone && navigator.canShare?.({ files })) {
     try {
       await navigator.share({ files, text }); // some apps drop the text: the caption is on the clipboard too
@@ -122,6 +146,7 @@ export async function shareCard(makePngs, caption, makeLink = async () => null) 
       throw err;
     }
   }
-  if (!url) files.forEach((f, k) => download(blobs[k], f.name));
+  if (url) download(await poster(pickPoster(blobs)), "my-linkedin-wrapped.png");
+  else files.forEach((f, k) => download(blobs[k], f.name));
   return { result: url ? "linked" : "downloaded", composer, text };
 }
