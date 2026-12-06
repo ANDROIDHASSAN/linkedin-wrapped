@@ -164,7 +164,7 @@ const guide = document.querySelector(".guide");
 if (guide) {
   const video = guide.querySelector(".mock-video");
   const starts = [0, 1.5, 8, 9.5, 13.5]; // seconds where steps 1..5 begin in assets/export-guide.mp4
-  const stepAt = (t) => starts.findLastIndex((s) => t >= s) + 1;
+  const stepAt = (t) => starts.filter((s) => t >= s).length; // starts is sorted; works on old Safari (no findLastIndex)
   const sync = () => { guide.dataset.s = stepAt(video.currentTime); };
   video.addEventListener("timeupdate", sync);
   sync();
