@@ -1,6 +1,5 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://linkedin-wrapped-api.CHANGE-ME.workers.dev/api/:path*" },
     { "source": "/c/:path*", "destination": "https://linkedin-wrapped-api.CHANGE-ME.workers.dev/c/:path*" }
   ]
 }

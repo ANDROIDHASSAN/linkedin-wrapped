@@ -41,7 +41,9 @@ export async function createShare({ request, env }) {
   if (!isJpeg(bytes)) return error("BAD_REQUEST", "The image must be a JPEG.");
 
   const year = /^\d{4}$/.test(form.get("year") ?? "") ? form.get("year") : "";
-  const personality = String(form.get("personality") ?? "").slice(0, 60);
+  // Only "The <Name> <emoji>" as the app sends it: this text ends up on a page under our domain.
+  const raw = String(form.get("personality") ?? "");
+  const personality = /^The [A-Za-z ]{1,30}( [^\sA-Za-z0-9<>&"']{1,8})?$/u.test(raw) ? raw : "";
   const id = crypto.randomUUID().replaceAll("-", "").slice(0, 16);
   const deleteToken = crypto.randomUUID();
   await env.CARDS.put(key(id), bytes, {
@@ -64,7 +66,8 @@ export async function shareImage({ env, params }) {
   const obj = await liveObject(env, params.id, true);
   if (!obj) return error("NOT_FOUND", "This share link doesn't exist or has expired.", 404);
   return new Response(obj.body, {
-    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=86400" },
+    // Short cache, no shared-cache copy: "Delete my link" should take effect within minutes.
+    headers: { "content-type": "image/jpeg", "cache-control": "public, max-age=300, s-maxage=0", "x-content-type-options": "nosniff" },
   });
 }
 
@@ -112,7 +115,8 @@ export async function sharePage({ env, params }) {
   return new Response(html, {
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "cache-control": "public, max-age=3600",
+      "cache-control": "public, max-age=300, s-maxage=0",
+      "x-content-type-options": "nosniff",
       "content-security-policy": "default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'",
     },
   });

@@ -26,7 +26,7 @@ npx wrangler r2 bucket create linkedin-wrapped-cards-dev
 npx wrangler r2 bucket lifecycle add linkedin-wrapped-cards expire-shares shares/ --expire-days 30
 ```
 
-After the first deploy, put the Worker's `*.workers.dev` host into `/vercel.json` in place of `CHANGE-ME`.
+After the first deploy, replace `CHANGE-ME` with the Worker's `*.workers.dev` subdomain in `/vercel.json`, `src/share.js` (`API`) and the `connect-src` of `index.html`.
 
 Log in to Cloudflare, then deploy the production environment:
 

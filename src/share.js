@@ -48,14 +48,16 @@ export async function collage(blobs) {
 }
 
 // Share link (#36): uploads the collage (never the analytics file), gets back /c/:id.
-// Same-origin /api: vercel.json forwards it to the Worker. Returns { url, deleteToken } or null.
+// Called on the Worker's own host (not through Vercel) so its rate limit sees each visitor's IP,
+// not Vercel's. Returns { id, url, deleteToken } or null.
+const API = "https://linkedin-wrapped-api.CHANGE-ME.workers.dev";
 export async function createShareLink(blobs, { personality, year }) {
   try {
     const form = new FormData();
     form.append("image", await collage(blobs), "wrapped.jpg");
     form.append("personality", personality ?? "");
     form.append("year", String(year ?? ""));
-    const res = await fetch("/api/share", { method: "POST", body: form });
+    const res = await fetch(`${API}/api/share`, { method: "POST", body: form });
     return res.ok ? await res.json() : null;
   } catch {
     return null; // offline, local dev without the Worker, rate limited: fall back to downloads
@@ -63,7 +65,7 @@ export async function createShareLink(blobs, { personality, year }) {
 }
 
 export const deleteShareLink = (id, deleteToken) =>
-  fetch(`/api/share/${encodeURIComponent(id)}`, { method: "DELETE", headers: { "X-Delete-Token": deleteToken } }).then((r) => r.ok);
+  fetch(`${API}/api/share/${encodeURIComponent(id)}`, { method: "DELETE", headers: { "X-Delete-Token": deleteToken } }).then((r) => r.ok);
 
 // All cards in one post. LinkedIn's web links can't carry images, but they unfurl a link's og:image, so:
 // phone → share sheet with every card attached (pick LinkedIn, the app opens the post with them in);
