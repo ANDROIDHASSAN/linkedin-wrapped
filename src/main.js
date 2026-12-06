@@ -7,7 +7,7 @@ import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard } from "./share.js";
+import { cardToPng, shareCard, COMPOSER_URL } from "./share.js";
 import { initAuth, isSignedIn, openSignIn } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
@@ -70,22 +70,33 @@ function addShareButton(cards, caption) {
   const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
   tip.setAttribute("role", "status");
   let pngs = null; // made once; a second tap shares straight away
+  const makePngs = async () => {
+    if (pngs) return pngs;
+    const out = [];
+    for (const [k, card] of cards.entries()) {
+      button.textContent = `Making image ${k + 1} of ${cards.length}…`;
+      out.push(await cardToPng(card));
+    }
+    return (pngs = out);
+  };
   button.addEventListener("click", async () => {
     button.disabled = true;
+    tip.hidden = true;
     try {
-      if (!pngs) {
-        pngs = [];
-        for (const [k, card] of cards.entries()) {
-          button.textContent = `Making image ${k + 1} of ${cards.length}…`;
-          pngs.push(await cardToPng(card));
-        }
-      }
-      const result = await shareCard(pngs, caption);
-      tip.textContent = {
-        downloaded: `${pngs.length} images downloaded and caption copied ✅ In LinkedIn, drag the images into the post and hit Post.`,
+      const result = await shareCard(makePngs, caption);
+      const done = `${cards.length} images downloaded and caption copied ✅`;
+      tip.replaceChildren({
+        downloaded: `${done} In LinkedIn, drag the images into the post and hit Post.`,
+        blocked: `${done} `,
         shared: "Shared ✅",
         retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
-      }[result] ?? "";
+      }[result] ?? "");
+      if (result === "blocked") {
+        tip.append(Object.assign(document.createElement("a"), {
+          href: COMPOSER_URL + encodeURIComponent(caption), target: "_blank", rel: "noopener",
+          textContent: "Open LinkedIn and drag them into the post →",
+        }));
+      }
       tip.hidden = !tip.textContent;
     } catch (err) {
       pngs = null;
