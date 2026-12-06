@@ -52,6 +52,8 @@ function card(gradient, who, year, body, extraClass = "") {
   content.append(...body.filter(Boolean));
   inner.append(top, content, el("p", "foot", SITE));
   article.append(inner);
+  article.setAttribute("role", "img");
+  article.setAttribute("aria-label", [who.name ?? "LinkedIn Wrapped", `Wrapped ${year}`, ...body.filter(Boolean).map((item) => item.textContent)].filter(Boolean).join(". "));
   return article;
 }
 

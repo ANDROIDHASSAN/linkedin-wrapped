@@ -294,7 +294,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .nav-signin { padding: 7px 10px; }
   .nav-links a.nav-cta { padding: 8px 12px; white-space: nowrap; }
   .hero { overflow-x: clip; }
-  .fan .card { --w: 46vw; margin-inline: -5vw; }
+  .fan .card { --w: 36vw; margin-inline: -4vw; }
   .fan .card:nth-child(1), .fan .card:nth-child(5) { display: none; }
   .fan .card:nth-child(2) { --r: -8deg; --y: 22px; }
   .fan .card:nth-child(4) { --r: 8deg; --y: 22px; }
