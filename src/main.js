@@ -15,6 +15,25 @@ const errorBox = document.getElementById("upload-error");
 const dropZone = document.getElementById("drop-zone");
 const fileInput = document.getElementById("file-input");
 
+document.documentElement.classList.add("js");
+
+// Who the cards are about. The name comes from LinkedIn's file name
+// (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
+const who = { name: null, photo: null };
+export function nameFromFile(fileName) {
+  const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
+  return m ? m[1].trim().slice(0, 40) || null : null;
+}
+
+// Square-crops and shrinks the photo to 320px JPEG on the device (also drops EXIF/location data).
+async function photoToDataUrl(file) {
+  const bitmap = await createImageBitmap(file);
+  const side = Math.min(bitmap.width, bitmap.height);
+  const canvas = Object.assign(document.createElement("canvas"), { width: 320, height: 320 });
+  canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 320, 320);
+  return canvas.toDataURL("image/jpeg", 0.88);
+}
+
 const MESSAGES = {
   WRONG_TYPE: "Please upload the .xlsx file from LinkedIn Analytics.",
   NOT_LINKEDIN: "This doesn't look like a LinkedIn Analytics export. Export it from LinkedIn → Analytics → Export.",
@@ -26,7 +45,8 @@ export async function handleFile(file) {
   try {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
     const personality = getPersonality(stats);
-    const cards = buildCards(stats, personality, getBadges(stats));
+    who.name = nameFromFile(file.name);
+    const cards = buildCards(stats, personality, getBadges(stats), who);
     const player = startPlayer(storyScreen, cards, closeStory);
     addShareButton(player, getCaption(stats, personality));
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
@@ -92,3 +112,27 @@ dropZone.addEventListener("drop", (e) => {
   dropZone.classList.remove("over");
   if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
 });
+
+// Optional photo for the cards.
+const photoInput = document.getElementById("photo-input");
+const photoButton = document.getElementById("add-photo");
+photoButton.addEventListener("click", () => photoInput.click());
+photoInput.addEventListener("change", async () => {
+  const file = photoInput.files[0];
+  if (!file) return;
+  try {
+    who.photo = await photoToDataUrl(file);
+    const img = Object.assign(document.createElement("img"), { src: who.photo, alt: "" });
+    photoButton.replaceChildren(img, "Photo added");
+  } catch (err) {
+    errorBox.textContent = "Couldn't read that photo. Try a JPG or PNG.";
+    errorBox.hidden = false;
+    console.error(err);
+  }
+});
+
+// Sections fade in as they scroll into view.
+const io = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add("in"); io.unobserve(entry.target); }
+}, { rootMargin: "0px 0px -10% 0px" });
+document.querySelectorAll("[data-reveal]").forEach((node) => io.observe(node));
