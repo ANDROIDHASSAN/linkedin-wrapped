@@ -11,10 +11,9 @@ export function short(n) {
   return n.toLocaleString("en-US");
 }
 
-// Line 1 is the hook: it's all the feed shows before "…more", so it's short and says what this is.
-// Then the numbers, one per line, so they read at a glance. Simple beats clever: people share what
-// they can read in two seconds.
-export function getCaption(stats, personality, random = Math.random) {
+// Line 1 is the hook: it's all the feed shows before "…more", so it's one fixed line that says what this is.
+// Then the numbers, one per line, so they read at a glance.
+export function getCaption(stats, personality) {
   const who = personality ? `${personality.name} ${personality.emoji}` : null;
   const y = stats.year;
   const f = stats.followers?.gained;
@@ -23,12 +22,6 @@ export function getCaption(stats, personality, random = Math.random) {
     f && `+${short(f)} followers`,
     stats.bestMonth && `Loudest month: ${stats.bestMonth.month}`,
   ].filter(Boolean).slice(0, 2).join("\n");
-  const templates = [
-    `Here's my LinkedIn Wrapped ${y}.${lines ? `\n\n${lines}` : ""}${who ? `\n\nAnd apparently I'm ${who}` : ""}`,
-    who && `Turns out I'm ${who} on LinkedIn.${lines ? `\n\nMy ${y}:\n${lines}` : ""}`,
-    stats.impressions && `${short(stats.impressions)} impressions in ${y}. I did not see that coming.${f ? `\n\n+${short(f)} followers too.` : ""}`,
-    `LinkedIn doesn't do a Wrapped. So here's mine for ${y}.${lines ? `\n\n${lines}` : ""}`,
-  ].filter(Boolean);
-  const body = templates[Math.floor(random() * templates.length)];
+  const body = `My LinkedIn wrap of ${y}.${lines ? `\n\n${lines}` : ""}${who ? `\n\nAnd apparently I'm ${who}` : ""}`;
   return `${body}\n\n${TAG_LINE}\n#LinkedInWrapped\n\nMake yours 👇\n${SITE}`; // link last: easy to find and tap
 }

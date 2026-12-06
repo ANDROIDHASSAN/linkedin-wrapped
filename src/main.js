@@ -5,9 +5,9 @@
 import { parseExport, ExportError } from "./parse.js";
 import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
-import { getCaption } from "./caption.js";
+import { getCaption, SITE } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile } from "./share.js";
+import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile, profileUrl } from "./share.js";
 import { initAuth, isSignedIn, openSignIn, getToken } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
@@ -102,6 +102,9 @@ function addShareButton(cards, caption, meta) {
   if (matchMedia("(pointer: coarse)").matches) Object.assign(button, { disabled: true, textContent: "Getting your cards ready…" });
   const ready = () => { if (!clicked) Object.assign(button, { disabled: false, textContent: SHARE_LABEL }); };
   setTimeout(() => makePngs().catch(() => { pngs = null; }).finally(ready), 1500); // after the first card's entrance
+  // Signed in → the person's own page link goes at the end of the caption from the first tap (nothing uploaded yet).
+  let pageLink = null;
+  getToken().then((t) => profileUrl(meta.name, t)).then((u) => { pageLink = u; }, () => {});
   let share = null; // { url, page } or { id, url, deleteToken }: one link per story, however many taps
   const makeLink = async (blobs) => {
     button.textContent = "Making your link…";
@@ -135,7 +138,7 @@ function addShareButton(cards, caption, meta) {
     clicked = true;
     tip.hidden = true;
     try {
-      const { result, composer, text } = await shareCard(makePngs, caption, makeLink, pickPoster);
+      const { result, composer, text } = await shareCard(makePngs, pageLink ? caption.replace(SITE, pageLink) : caption, makeLink, pickPoster);
       const addPic = "Your cards picture is downloaded: add it with the photo button in the post box, so it shows big in the feed. ";
       // Images were ready in time → the click still counts and LinkedIn opens now. Otherwise the
       // browser blocks the tab, so the post is shown first and opens from a fresh click.
