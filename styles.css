@@ -193,6 +193,8 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue), var(
 
 footer { border-top: 1px solid var(--line); font-size: 14px; color: var(--soft); }
 footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+footer .creator-credit a { color: var(--ink); font-weight: 600; text-decoration-color: rgba(10, 102, 194, .4); text-underline-offset: 3px; }
+footer .creator-credit a:hover { color: var(--blue); text-decoration-color: currentColor; }
 
 /* Scroll reveal (only when JS runs, so the page never stays hidden) */
 .js [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
