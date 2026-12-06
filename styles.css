@@ -136,6 +136,60 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue), var(
 .step p { margin: 0; color: var(--soft); font-size: 16px; }
 .step code { font: 500 14px ui-monospace, Menlo, monospace; background: rgba(11, 11, 16, .06); padding: 1px 6px; border-radius: 5px; }
 
+/* Step loops: tiny CSS "GIFs", one 5s timeline each. The un-animated state is the last frame,
+   so reduced-motion users see a finished picture. */
+.viz { position: relative; aspect-ratio: 16 / 11; margin-bottom: 26px; border-radius: 20px; overflow: hidden; background: radial-gradient(60% 70% at 0% 100%, rgba(10, 102, 194, .13), transparent 70%), radial-gradient(55% 60% at 100% 0%, rgba(255, 92, 141, .13), transparent 70%), #fff; box-shadow: inset 0 0 0 1px var(--line); --t: 5s; }
+.viz * { animation-duration: var(--t); animation-iteration-count: infinite; animation-timing-function: var(--ease); }
+.vz-file { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 7px 12px 7px 7px; border-radius: 12px; background: #fff; font: 500 13px var(--font); white-space: nowrap; box-shadow: 0 0 0 1px var(--line), 0 12px 24px -14px rgba(11, 11, 16, .5); }
+.vz-file em { width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center; font: 700 12px var(--font); font-style: normal; color: #fff; background: #1d7a46; }
+
+/* 01 Export: cursor clicks Export, the file drops out */
+.vz-win { position: absolute; inset: 12% 10% 30%; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 36px -24px rgba(11, 11, 16, .45); padding: 10px 12px; display: flex; flex-direction: column; }
+.vz-head { display: flex; align-items: center; gap: 6px; }
+.vz-head i { height: 7px; width: 22%; border-radius: 4px; background: rgba(11, 11, 16, .08); }
+.vz-head i + i { width: 14%; }
+.vz-btn { margin-left: auto; font: 600 11px var(--font); padding: 4px 10px; border-radius: 999px; background: var(--blue); color: #fff; animation-name: vz-press; }
+.vz-bars { flex: 1; display: flex; align-items: flex-end; gap: 6%; padding-top: 10px; }
+.vz-bars i { flex: 1; height: calc(var(--h) * 100%); border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--blue), rgba(10, 102, 194, .45)); }
+.vz-cursor { position: absolute; right: 11%; top: 19%; width: 22px; fill: var(--ink); stroke: #fff; stroke-width: 1.5; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); animation-name: vz-cursor; }
+.viz-export .vz-file { animation-name: vz-out; }
+@keyframes vz-cursor { 0% { transform: translate(-150px, 90px); opacity: 0; } 8% { opacity: 1; } 30% { transform: none; } 36% { transform: scale(.82); } 42%, 88% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+@keyframes vz-press { 0%, 33% { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1px var(--blue); } 37% { background: var(--blue); color: #fff; transform: scale(.92); } 44% { transform: none; } }
+@keyframes vz-out { 0%, 40% { opacity: 0; transform: translate(-50%, -70px) scale(.7); } 55% { opacity: 1; transform: translate(-50%, 6px); } 62%, 90% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+
+/* 02 Drop: file falls in, the zone lights up, the year pops out */
+.vz-zone { position: absolute; left: 50%; top: 12%; width: 56%; height: 46%; transform: translateX(-50%); border-radius: 16px; border: 1.5px dashed rgba(11, 11, 16, .2); display: grid; place-items: center; color: var(--soft); animation-name: vz-zone; }
+.vz-zone svg { width: 26px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.viz-drop .vz-file { top: 26%; bottom: auto; opacity: 0; animation-name: vz-in; }
+.vz-chips { position: absolute; left: 6%; right: 6%; bottom: 9%; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.vz-chips span { font: 500 12.5px var(--font); padding: 6px 11px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 10px 20px -14px rgba(11, 11, 16, .5); animation-name: vz-chip; animation-delay: calc(var(--i) * .12s); }
+@keyframes vz-in { 0% { opacity: 0; transform: translate(-50%, -90px) rotate(-8deg); } 10% { opacity: 1; } 30% { opacity: 1; transform: translate(-50%, 0) scale(.9); } 40%, 100% { opacity: 0; transform: translate(-50%, 0) scale(.5); } }
+@keyframes vz-zone { 0%, 22% { border-color: rgba(11, 11, 16, .2); background: transparent; color: var(--soft); } 32%, 48% { border-color: var(--blue); background: rgba(10, 102, 194, .07); color: var(--blue); transform: translateX(-50%) scale(1.04); } 60% { transform: translateX(-50%); } }
+@keyframes vz-chip { 0%, 44% { opacity: 0; transform: translateY(14px) scale(.6); } 54% { opacity: 1; transform: scale(1.08); } 60%, 90% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* 03 Share: cards fan out, Post is pressed, reactions float up */
+.vz-fan { position: absolute; left: 50%; top: 13%; width: 26%; transform: translateX(-50%); }
+.vz-card { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px; padding: 8px; display: flex; align-items: flex-end; font: 600 15px var(--font); letter-spacing: -.03em; color: #fff; box-shadow: 0 14px 28px -14px rgba(11, 11, 16, .55); transform-origin: 50% 130%; animation-name: vz-fan; }
+.vz-card.g-pink { color: #1a0a12; }
+.vz-card:nth-child(1) { --r: -16deg; }
+.vz-card:nth-child(3) { --r: 16deg; }
+.vz-card:nth-child(2) { --r: 0deg; z-index: 1; }
+.vz-card { transform: rotate(var(--r)); }
+.vz-post { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); font: 600 13px var(--font); padding: 7px 22px; border-radius: 999px; background: var(--blue); color: #fff; animation-name: vz-post; }
+.vz-react { position: absolute; left: 50%; bottom: 22%; display: flex; gap: 10px; transform: translateX(-50%); font-size: 18px; }
+.vz-react span { opacity: 0; animation-name: vz-float; }
+.vz-react span:nth-child(2) { animation-delay: .15s; }
+.vz-react span:nth-child(3) { animation-delay: .3s; }
+.vz-react span:nth-child(4) { animation-delay: .45s; }
+@keyframes vz-fan { 0%, 10% { transform: rotate(0) translateY(10px); } 30%, 92% { transform: rotate(var(--r)); } 100% { transform: rotate(0) translateY(10px); } }
+@keyframes vz-post { 0%, 38% { transform: translateX(-50%); } 43% { transform: translateX(-50%) scale(.88); background: #0857a6; } 50% { transform: translateX(-50%); } }
+@keyframes vz-float { 0%, 46% { opacity: 0; transform: translateY(10px) scale(.5); } 56% { opacity: 1; transform: translateY(-8px) scale(1.15); } 85% { opacity: 0; transform: translateY(-46px); } 100% { opacity: 0; } }
+
+/* Made-by grid: a contribution graph that keeps lighting up (main.js fills the cells) */
+.commits { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; max-width: 500px; margin-top: 34px; }
+.commits i { aspect-ratio: 1; border-radius: 3px; background: rgba(10, 102, 194, var(--l)); animation: commit 7s var(--d) infinite; }
+@keyframes commit { 0%, 86%, 100% { background: rgba(10, 102, 194, var(--l)); } 90% { background: var(--pink); transform: scale(1.25); } }
+
 .tag { display: inline-block; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; margin: 0 0 12px; }
 .tag-now { background: rgba(34, 197, 94, .14); color: #15803d; }
 .tag-next { background: rgba(255, 92, 141, .14); color: var(--pink-deep); }
