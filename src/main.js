@@ -7,7 +7,7 @@ import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard, COMPOSER_URL } from "./share.js";
+import { cardToPng, shareCard, createShareLink, deleteShareLink } from "./share.js";
 import { initAuth, isSignedIn, openSignIn } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
@@ -53,7 +53,7 @@ export async function handleFile(file) {
       photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
     startPlayer(storyScreen, cards, closeStory);
-    addShareButton(cards, getCaption(stats, personality));
+    addShareButton(cards, getCaption(stats, personality), { personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -63,10 +63,16 @@ export async function handleFile(file) {
   }
 }
 
-// Share (#10, #11): every card becomes a PNG, and all of them go into one LinkedIn post.
+// Share (#10, #11, #36): every card becomes a PNG, all of them go into one LinkedIn post, and the
+// caption carries the person's own link whose preview shows their cards.
 const SHARE_LABEL = "Share all cards on LinkedIn";
-function addShareButton(cards, caption) {
+function addShareButton(cards, caption, meta) {
   const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: SHARE_LABEL });
+  // Said before the click, so pressing Share is the consent (PRIVACY.md → Share links).
+  const note = Object.assign(document.createElement("p"), {
+    className: "story-note",
+    textContent: "Sharing uploads one picture of your cards (never your file) to make your link. It's deleted after 30 days.",
+  });
   const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
   tip.setAttribute("role", "status");
   let pngs = null; // made once; a second tap shares straight away
@@ -79,24 +85,42 @@ function addShareButton(cards, caption) {
     }
     return (pngs = out);
   };
+  let share = null; // { id, url, deleteToken }: one link per story, however many taps
+  const makeLink = async (blobs) => {
+    button.textContent = "Making your link…";
+    share ??= await createShareLink(blobs, meta);
+    return share?.url ?? null;
+  };
+  const deleteButton = () => {
+    const del = Object.assign(document.createElement("button"), { type: "button", className: "story-delete", textContent: "Delete my link" });
+    del.addEventListener("click", async () => {
+      del.disabled = true;
+      const ok = await deleteShareLink(share.id, share.deleteToken).catch(() => false);
+      if (ok) share = null;
+      tip.textContent = ok ? "Link deleted ✅" : "Couldn't delete the link. Please try again.";
+    });
+    return del;
+  };
   button.addEventListener("click", async () => {
     button.disabled = true;
     tip.hidden = true;
     try {
-      const result = await shareCard(makePngs, caption);
-      const done = `${cards.length} images downloaded and caption copied ✅`;
+      const { result, composer } = await shareCard(makePngs, caption, makeLink);
+      const done = share ? "Your link is in the post ✅" : `${cards.length} images downloaded and caption copied ✅`;
       tip.replaceChildren({
+        linked: `${done} LinkedIn shows your cards under it. Hit Post. `,
         downloaded: `${done} In LinkedIn, drag the images into the post and hit Post.`,
         blocked: `${done} `,
-        shared: "Shared ✅",
+        shared: "Shared ✅ ",
         retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
       }[result] ?? "");
       if (result === "blocked") {
         tip.append(Object.assign(document.createElement("a"), {
-          href: COMPOSER_URL + encodeURIComponent(caption), target: "_blank", rel: "noopener",
-          textContent: "Open LinkedIn and drag them into the post →",
+          href: composer, target: "_blank", rel: "noopener",
+          textContent: share ? "Open LinkedIn →" : "Open LinkedIn and drag them into the post →",
         }));
       }
+      if (share && result !== "retry") tip.append(" ", deleteButton());
       tip.hidden = !tip.textContent;
     } catch (err) {
       pngs = null;
@@ -108,7 +132,7 @@ function addShareButton(cards, caption) {
       button.textContent = SHARE_LABEL;
     }
   });
-  storyScreen.append(button, tip);
+  storyScreen.append(button, note, tip);
 }
 
 function closeStory() {

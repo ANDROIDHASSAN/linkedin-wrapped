@@ -7,6 +7,11 @@ name = "linkedin-wrapped-api-dev"
 
 [env.dev.vars]
 ALLOWED_ORIGINS = "http://localhost:8000,https://linkedin-wrapped-nine.vercel.app"
+SITE = "http://localhost:8787"
+
+[[env.dev.r2_buckets]]
+binding = "CARDS"
+bucket_name = "linkedin-wrapped-cards-dev"
 
 [[env.dev.ratelimits]]
 name = "EVENT_RATE_LIMITER"
@@ -45,6 +50,12 @@ name = "linkedin-wrapped-api"
 
 [env.production.vars]
 ALLOWED_ORIGINS = "https://linkedin-wrapped-nine.vercel.app"
+# Share links are served on the site's own domain through the rewrite in /vercel.json.
+SITE = "https://linkedin-wrapped-nine.vercel.app"
+
+[[env.production.r2_buckets]]
+binding = "CARDS"
+bucket_name = "linkedin-wrapped-cards"
 
 [[env.production.ratelimits]]
 name = "EVENT_RATE_LIMITER"
