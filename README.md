@@ -15,7 +15,7 @@
 <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues"><img src="https://img.shields.io/github/issues/ANDROIDHASSAN/linkedin-wrapped?style=for-the-badge&color=8957E5" alt="Open issues"/></a>
 <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-read%20me-0A66C2?style=for-the-badge" alt="Architecture"/></a>
 <img src="https://img.shields.io/badge/Vanilla%20JS-no%20build-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Vanilla JS, no build step"/>
-<img src="https://img.shields.io/badge/Privacy-100%25%20in%20browser-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="100% in browser"/>
+<img src="https://img.shields.io/badge/Privacy-export%20stays%20in%20browser-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="The LinkedIn export stays in your browser"/>
 </p>
 
 <h2 align="center"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Wrapped%20Gift.png" width="34" alt=""/> What is this?</h2>
@@ -33,7 +33,7 @@ your <b>LinkedIn personality</b>, badges) → post your favourite card to Linked
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Locked.png" width="56" alt=""/>
 <h3>Private by design</h3>
-<p align="left">Your file is read by JavaScript <b>inside your browser</b>. There is no server to send it to. Sign in with Google, no tracking.</p>
+<p align="left">Your export is read by JavaScript <b>inside your browser</b> and is never uploaded. Google sign-in unlocks the upload controls. If you choose a share link, the finished card collage is uploaded to Vercel for up to 30 days.</p>
 </td>
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Video%20Game.png" width="56" alt=""/>
@@ -66,7 +66,7 @@ flowchart LR
     LI --> U
     U -->|drop file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in your browser"]
+    subgraph APP ["🌐 Browser app · analytics file processed locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -75,6 +75,7 @@ flowchart LR
     end
 
     SH -->|one tap| FEED[(Your LinkedIn feed)]
+    SH -. optional collage upload for link preview .-> API[Vercel Function + Blob]
 ```
 
 | Step | File | In plain words |
@@ -183,7 +184,7 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 | 📱 Browser APIs | [#6](../../issues/6) story player · [#10](../../issues/10) PNG export · [#11](../../issues/11) share flow |
 | ⚙️ Setup & deploy | [#2](../../issues/2) skeleton · [#15](../../issues/15) privacy |
 | ✍️ Writing, design, research, **no coding at all** | see **No-code tasks** below 👇 |
-| ☁️ Backend, APIs, databases (v2) | [#28](../../issues/28) Worker setup · [#32](../../issues/32) D1 schema · [#35](../../issues/35) share links · see **v2 backend tasks** below 👇 |
+| ☁️ Optional share backend | Current share links use Vercel Functions + Blob; original Cloudflare issues need maintainer triage |
 
 **📋 All tasks**
 
@@ -228,11 +229,15 @@ Prepared references: [personality one-liners](docs/copy/personalities.md), [numb
 
 All of these are open to start **today**. Filter by the [`no-code`](../../issues?q=is%3Aissue+is%3Aopen+label%3Ano-code) label.
 
-**☁️ v2: backend tasks** (Cloudflare Workers, JavaScript, serverless)
+**☁️ Optional backend features**
 
-v2 adds a live counter, shareable links with a card preview, honest "top X%" stats and AI captions.
-**Your LinkedIn file still never leaves your browser**: the backend only gets tiny, opt-in bits of data.
-Design, API and database: [`docs/ARCHITECTURE.md` → section 11](docs/ARCHITECTURE.md#11-v2-the-backend-optional-extras).
+The current share-link feature uses same-origin Vercel Functions and Vercel Blob. It uploads only a
+finished card collage when you choose the share-link flow; the analytics workbook stays in your
+browser. The counter, percentile and AI items below are proposals, not live features. Issues #28–#41
+describe an earlier Cloudflare plan, so check with a maintainer before starting one. See
+[`docs/ARCHITECTURE.md` → section 11](docs/ARCHITECTURE.md#11-optional-share-links-on-vercel) for current routes and data flows.
+
+> **Backend issue list note:** issues #28–#41 were drafted for a Cloudflare Worker. The current share-link code uses Vercel Functions and Vercel Blob instead. Check with a maintainer before starting one of those original backend tasks.
 
 | # | Task | Level | Wait for |
 |:--:|:--|:--:|:--:|
@@ -268,7 +273,7 @@ Filter by the [`backend`](../../issues?q=is%3Aissue+is%3Aopen+label%3Abackend) l
 <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="JavaScript"/>
 <img src="https://img.shields.io/badge/SheetJS-xlsx-217346?style=for-the-badge" alt="SheetJS"/>
 <img src="https://img.shields.io/badge/html--to--image-PNG-ff7ab6?style=for-the-badge" alt="html-to-image"/>
-<img src="https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white" alt="GitHub Pages"/>
+<img src="https://img.shields.io/badge/Frontend%20%26%20API-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Frontend and share API hosted on Vercel"/>
 </p>
 
 ```
@@ -289,7 +294,7 @@ linkedin-wrapped/
 └── docs/ARCHITECTURE.md
 ```
 
-**v2 backend:** <img src="https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers"/> <img src="https://img.shields.io/badge/D1-database-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="D1"/> <img src="https://img.shields.io/badge/R2-storage-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="R2"/> in `backend/`, plain JavaScript, no framework.
+**Optional share-link backend:** Vercel Functions + Vercel Blob in `api/`, plain JavaScript, no framework.
 
 Adding any other library needs a reason in the PR.
 
