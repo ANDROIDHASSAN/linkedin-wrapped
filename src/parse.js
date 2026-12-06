@@ -55,5 +55,8 @@ export async function parseExport(file) {
   if (!sheets[REQUIRED_SHEET]) throw new ExportError("NOT_LINKEDIN", `No ${REQUIRED_SHEET} sheet`);
   // The first row is the header; an export with no activity has nothing after it.
   if (sheets[REQUIRED_SHEET].length < 2) throw new ExportError("EMPTY", `${REQUIRED_SHEET} has no rows`);
+  // LinkedIn also writes the original file name (with the member's name) into the workbook Title,
+  // so the name survives a renamed download. Non-enumerable: `sheets` stays a plain sheet map.
+  Object.defineProperty(sheets, "title", { value: workbook.Props?.Title ?? null });
   return sheets;
 }
