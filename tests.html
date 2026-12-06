@@ -82,6 +82,10 @@
 
     check("parse: .csv → WRONG_TYPE", await errorCode(parse.parseExport(new File(["a,b"], "export.csv"))), "WRONG_TYPE");
     check("parse: other workbook → NOT_LINKEDIN", await errorCode(parse.parseExport(sampleFile({ Sheet1: [["Name"], ["Asha"]] }, "budget.xlsx"))), "NOT_LINKEDIN");
+    const titled = XLSX.utils.book_new();
+    for (const [s, rows] of Object.entries(SAMPLE_EXPORT)) XLSX.utils.book_append_sheet(titled, XLSX.utils.aoa_to_sheet(rows), s);
+    titled.Props = { Title: "AggregateAnalytics_Asha Rao_2025-12-07_2026-12-06.xlsx" };
+    check("parse: workbook Title kept for a renamed file", (await parse.parseExport(new File([XLSX.write(titled, { type: "array", bookType: "xlsx" })], "renamed.xlsx"))).title, titled.Props.Title);
     check("parse: header only → EMPTY", await errorCode(parse.parseExport(sampleFile({ ...SAMPLE_EXPORT, ENGAGEMENT: [["Date", "Impressions", "Engagements"]] }))), "EMPTY");
 
     // ── Stats (#5): numbers worked out by hand from fixtures/sample-export.js, 2026 only ──

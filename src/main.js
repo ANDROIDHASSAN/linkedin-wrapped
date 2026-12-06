@@ -25,7 +25,7 @@ if (commits) commits.innerHTML = Array.from({ length: 168 }, (_, i) =>
   `<i style="--l:${[.06, .06, .18, .35, .6, .9][Math.floor(rnd(i) * 6)]};--d:${(rnd(i + 999) * 7).toFixed(1)}s"></i>`).join("");
 
 // Who the cards are about. The name comes from LinkedIn's file name
-// (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
+// (AggregateAnalytics_<Name>_<start>_<end>.xlsx), or the workbook Title when renamed; the photo is optional and never leaves the device.
 const who = { name: null, photo: null };
 const google = { name: null, photo: null }; // from Google sign-in; the file name and a chosen photo win
 export function nameFromFile(fileName) {
@@ -51,9 +51,11 @@ const MESSAGES = {
 export async function handleFile(file) {
   errorBox.hidden = true;
   try {
-    const stats = computeStats(await parseExport(file), new Date().getFullYear());
+    const raw = await parseExport(file);
+    const stats = computeStats(raw, new Date().getFullYear());
     const personality = getPersonality(stats);
-    who.name = nameFromFile(file.name);
+    // The file's owner beats whoever is signed in: a renamed file still carries its name in the Title.
+    who.name = nameFromFile(file.name) ?? nameFromFile(raw.title ?? "");
     const name = who.name ?? google.name;
     const cards = buildCards(stats, personality, getBadges(stats), {
       name,
