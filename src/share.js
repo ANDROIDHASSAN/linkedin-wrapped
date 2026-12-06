@@ -129,7 +129,7 @@ export const deleteProfile = (token) =>
   fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
 
 // All cards in one post. LinkedIn's web links can't carry images, but they unfurl a link's og:image, so:
-// phone → share sheet with the caption only (pick LinkedIn, the app's post box opens with it), no images;
+// phone → share sheet with the caption and the 4-card poster (pick LinkedIn, the app's post box opens with both);
 // laptop → the caption carries the person's own /c/:id link, LinkedIn's post box opens with it, and
 // the preview shows all their cards. No link (Worker down) → download every card like before.
 // makePngs: async () => Blob[]; makeLink: async (blobs) => url | null; pickPoster: (blobs) => Blob[] (4 cards).
@@ -145,12 +145,14 @@ export async function shareCard(makePngs, caption, makeLink = async () => null, 
   const blobs = [].concat(await makePngs());
   if (phone) {
     // The LinkedIn app ignores the composer link's text (checked on Android, Dec 2026); the share sheet hands it
-    // over, so: text only (no images), pick LinkedIn, the app's post box opens with the caption in it.
+    // over. A link preview only ever shows as a small thumbnail in the feed, so the 4-card poster (4:5, the
+    // biggest shape the feed shows) goes in the post itself: pick LinkedIn, the post box opens with both.
     // The cards upload (makeLink) carries on behind it; the caption already has the page link (profileUrl).
     makeLink(blobs);
     const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
+    const pic = [new File([await poster(pickPoster(blobs))], "my-linkedin-wrapped.png", { type: "image/png" })];
     try {
-      await navigator.share({ text });
+      await navigator.share(navigator.canShare?.({ files: pic }) ? { files: pic, text } : { text });
       return { result: "shared", composer, text };
     } catch (err) {
       if (err.name === "AbortError") return { result: "cancelled", composer, text }; // closed the sheet: not an error
