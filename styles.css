@@ -96,6 +96,68 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue), var(
 .safe svg { flex: none; color: #16a34a; }
 .error { color: var(--pink-deep); font-weight: 600; margin: 14px 0 0; }
 
+/* ── Export guide (#17): steps + an animated mock browser. main.js sets data-s="1".."5" ── */
+.guide { display: grid; gap: clamp(28px, 4vw, 56px); align-items: center; }
+.guide h2 { font-size: clamp(32px, 4vw, 52px); line-height: 1.02; margin: 0 0 10px; }
+.guide-text > p { color: var(--soft); margin: 0 0 22px; max-width: 46ch; }
+.guide-steps { list-style: none; counter-reset: s; margin: 0 0 26px; padding: 0; display: grid; gap: 6px; }
+.guide-steps li { counter-increment: s; position: relative; padding: 10px 14px 10px 52px; border-radius: 16px; cursor: pointer; transition: background .3s, box-shadow .3s; }
+.guide-steps li::before { content: counter(s); position: absolute; left: 12px; top: 10px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 600; background: rgba(11, 11, 16, .07); color: var(--soft); transition: background .3s, color .3s; }
+.guide-steps b { display: block; font-weight: 600; }
+.guide-steps span { color: var(--soft); font-size: 15px; }
+.guide-steps code { font: 500 14px ui-monospace, Menlo, monospace; }
+.guide[data-s="1"] [data-step="1"], .guide[data-s="2"] [data-step="2"], .guide[data-s="3"] [data-step="3"], .guide[data-s="4"] [data-step="4"], .guide[data-s="5"] [data-step="5"] { background: var(--panel); box-shadow: 0 0 0 1px var(--line), 0 12px 30px -20px rgba(11, 11, 16, .4); }
+.guide[data-s="1"] [data-step="1"]::before, .guide[data-s="2"] [data-step="2"]::before, .guide[data-s="3"] [data-step="3"]::before, .guide[data-s="4"] [data-step="4"]::before, .guide[data-s="5"] [data-step="5"]::before { background: var(--blue); color: #fff; }
+
+.mock { position: relative; border-radius: 18px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 40px 80px -40px rgba(11, 11, 16, .45); overflow: hidden; font-size: 13px; user-select: none; aspect-ratio: 16 / 11; }
+.mock-bar { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 14px; background: #f1f1f3; border-bottom: 1px solid var(--line); }
+.mock-bar i { width: 10px; height: 10px; border-radius: 50%; background: #d5d5db; }
+.mock-url { margin-left: 12px; flex: 1; padding: 4px 12px; border-radius: 999px; background: #fff; color: var(--soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: box-shadow .3s; }
+.guide[data-s="1"] .mock-url { box-shadow: 0 0 0 2px var(--blue); color: var(--ink); }
+.mock-body { position: absolute; inset: 38px 0 0; display: grid; grid-template-columns: 28% 1fr; background: #f4f2ee; }
+.mock-side { display: flex; flex-direction: column; gap: 6px; padding: 16px 12px; background: #fff; border-right: 1px solid var(--line); }
+.mock-av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; background: linear-gradient(135deg, var(--blue), var(--pink)); }
+.mock-side b { margin-bottom: 8px; }
+.mock-nav { padding: 6px 8px; border-radius: 8px; color: var(--soft); }
+.mock-nav.on { background: rgba(10, 102, 194, .1); color: var(--blue); font-weight: 600; }
+.mock-main { position: relative; padding: 16px; display: grid; align-content: start; gap: 12px; }
+.mock-top { display: flex; justify-content: space-between; gap: 10px; }
+.mock-range, .mock-export { padding: 6px 12px; border-radius: 999px; background: #fff; box-shadow: inset 0 0 0 1px rgba(11, 11, 16, .2); font-weight: 600; white-space: nowrap; transition: box-shadow .3s, background .3s, color .3s; }
+.mock-range .r365 { display: none; }
+.guide[data-s="3"] .r7, .guide[data-s="4"] .r7, .guide[data-s="5"] .r7 { display: none; }
+.guide[data-s="3"] .r365, .guide[data-s="4"] .r365, .guide[data-s="5"] .r365 { display: inline; color: var(--blue); }
+.guide[data-s="2"] .mock-range { box-shadow: inset 0 0 0 2px var(--blue); }
+.guide[data-s="3"] .mock-export { background: var(--blue); color: #fff; box-shadow: none; }
+.mock-menu { position: absolute; top: 50px; left: 16px; display: grid; padding: 6px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 16px 30px -14px rgba(11, 11, 16, .35); opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s var(--ease); z-index: 1; }
+.mock-menu span { padding: 6px 12px; border-radius: 8px; white-space: nowrap; }
+.mock-menu .hit { background: rgba(10, 102, 194, .12); color: var(--blue); font-weight: 600; }
+.guide[data-s="2"] .mock-menu { opacity: 1; transform: none; }
+.mock-card { padding: 14px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px var(--line); }
+.mock-card small { color: var(--soft); display: block; }
+.mock-card b { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.mock-card svg { display: block; width: 100%; height: 70px; margin-top: 8px; }
+.mock-modal { position: absolute; left: 50%; top: 46%; width: 62%; padding: 18px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 30px 60px -20px rgba(11, 11, 16, .5); transform: translate(-50%, -40%) scale(.96); opacity: 0; transition: opacity .3s, transform .35s var(--ease); z-index: 2; }
+.mock-modal p { margin: 6px 0 14px; color: var(--soft); }
+.mock-btns { display: flex; justify-content: flex-end; gap: 8px; }
+.mock-btns span { padding: 6px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(11, 11, 16, .25); font-weight: 600; }
+.mock-btns .hit { background: var(--blue); color: #fff; box-shadow: none; }
+.guide[data-s="4"] .mock-modal { opacity: 1; transform: translate(-50%, -50%); }
+.guide[data-s="4"] .mock-body::after { content: ""; position: absolute; inset: 0; background: rgba(11, 11, 16, .25); z-index: 1; }
+.mock-toast { position: absolute; left: 50%; bottom: 16px; transform: translate(-50%, 20px); padding: 10px 16px; border-radius: 999px; white-space: nowrap; background: var(--ink); color: #fff; opacity: 0; transition: opacity .3s, transform .4s var(--ease); z-index: 2; }
+.mock-toast { max-width: 92%; overflow: hidden; text-overflow: ellipsis; }
+.mock-toast b { color: #4ade80; margin-left: 6px; }
+@media (max-width: 700px) { .mock { font-size: 10px; } .mock-card b { font-size: 18px; } .mock-card svg { height: 44px; } }
+.guide[data-s="5"] .mock-toast { opacity: 1; transform: translate(-50%, 0); }
+.cursor { position: absolute; z-index: 3; width: 22px; height: 22px; left: var(--cx, 60%); top: var(--cy, 70%); transition: left .9s var(--ease), top .9s var(--ease); background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4 2l15 9-6.5 1.5L16 20l-3 1.5-3.5-7.5L4 18z' fill='%230b0b10' stroke='white' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .3)); }
+.cursor::after { content: ""; position: absolute; left: -9px; top: -9px; width: 20px; height: 20px; border-radius: 50%; background: rgba(10, 102, 194, .35); transform: scale(0); }
+.guide .cursor.click::after { animation: ping .5s ease-out; }
+@keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(2); opacity: 0; } }
+.guide[data-s="1"] .cursor { --cx: 46%; --cy: 4%; }
+.guide[data-s="2"] .cursor { --cx: 42%; --cy: 38%; }
+.guide[data-s="3"] .cursor { --cx: 88%; --cy: 14%; }
+.guide[data-s="4"] .cursor { --cx: 72%; --cy: 58%; }
+.guide[data-s="5"] .cursor { --cx: 64%; --cy: 94%; }
+
 /* ── Framed sections (hairline grid) ── */
 .framed { border-top: 1px solid var(--line); }
 .framed .wrap { border-inline: 1px solid var(--line); }
@@ -231,6 +293,7 @@ footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; g
   .road-cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .road-cols > div + div { border-left: 1px solid var(--line); }
   .open .cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; }
+  .guide { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
 }
 @media (max-width: 700px) {
   .nav-links a.hide-sm { display: none; }
