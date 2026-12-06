@@ -35,6 +35,9 @@ function loadClerk(onChange) {
   return ready;
 }
 
+// A short-lived Clerk session token for our own API (api/_auth.js checks it), or null when signed out.
+export const getToken = async () => (ready ? (await ready.catch(() => null))?.session?.getToken() ?? null : null);
+
 export const isSignedIn = () => document.documentElement.classList.contains("signed-in");
 
 let signIn = () => {};

@@ -65,13 +65,42 @@ export async function createShareLink(blobs, { personality, year }) {
 export const deleteShareLink = (id, deleteToken) =>
   fetch(`/api/share?id=${encodeURIComponent(id)}`, { method: "DELETE", headers: { "X-Delete-Token": deleteToken } }).then((r) => r.ok);
 
+// Card PNG (1080×1350) → 540×675 JPEG for the profile page: about 60–120 KB, under the API's 200 KB cap.
+async function cardJpeg(png) {
+  const canvas = Object.assign(document.createElement("canvas"), { width: 540, height: 675 });
+  canvas.getContext("2d").drawImage(await createImageBitmap(png), 0, 0, 540, 675);
+  return new Promise((ok) => canvas.toBlob(ok, "image/jpeg", 0.82));
+}
+
+// Signed-in share (#profile): the person's own page /u/<name>-<code>, same link every time, kept until
+// they delete it. api/profile.js. Returns { url } or null (no token, offline, rate limited).
+export async function createProfile(blobs, { name, personality, year }, token) {
+  if (!token) return null;
+  try {
+    const form = new FormData();
+    form.append("og", await collage(blobs), "og.jpg");
+    for (const [k, jpg] of (await Promise.all(blobs.map(cardJpeg))).entries()) form.append("card", jpg, `${k}.jpg`);
+    form.append("name", name ?? "");
+    form.append("personality", personality ?? "");
+    form.append("year", String(year ?? ""));
+    const res = await fetch("/api/profile", { method: "POST", body: form, headers: { Authorization: `Bearer ${token}` } });
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+export const deleteProfile = (token) =>
+  fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
+
 // All cards in one post. LinkedIn's web links can't carry images, but they unfurl a link's og:image, so:
 // phone → share sheet with every card attached (pick LinkedIn, the app opens the post with them in);
 // laptop → the caption carries the person's own /c/:id link, LinkedIn's post box opens with it, and
 // the preview shows all their cards. No link (Worker down) → download every card like before.
 // makePngs: async () => Blob[]; makeLink: async (blobs) => url | null.
-// Returns { result, composer }: result is "shared", "cancelled", "retry" (share sheet needs a fresh tap),
-// "linked", "downloaded", or "blocked" (the browser stopped the LinkedIn tab: show composer as a link).
+// Returns { result, composer, text }: result is "shared", "cancelled", "retry" (share sheet needs a fresh
+// tap), "linked" or "downloaded". On a laptop nothing opens here: making the images outlives the click, so
+// Chrome would block the tab. The page shows the post first and opens LinkedIn from a fresh click.
 export async function shareCard(makePngs, caption, makeLink = async () => null) {
   // Copy now, while the click still counts: after the images are made the browser may refuse.
   // (The LinkedIn tab can't be opened early either: html-to-image waits on requestAnimationFrame,
@@ -86,16 +115,13 @@ export async function shareCard(makePngs, caption, makeLink = async () => null) 
   if (phone && navigator.canShare?.({ files })) {
     try {
       await navigator.share({ files, text }); // some apps drop the text: the caption is on the clipboard too
-      return { result: "shared", composer };
+      return { result: "shared", composer, text };
     } catch (err) {
-      if (err.name === "AbortError") return { result: "cancelled", composer }; // closed the sheet: not an error
-      if (err.name === "NotAllowedError") return { result: "retry", composer }; // images outlived the tap
+      if (err.name === "AbortError") return { result: "cancelled", composer, text }; // closed the sheet: not an error
+      if (err.name === "NotAllowedError") return { result: "retry", composer, text }; // images outlived the tap
       throw err;
     }
   }
   if (!url) files.forEach((f, k) => download(blobs[k], f.name));
-  const tab = window.open(composer, "_blank");
-  if (!tab) return { result: "blocked", composer }; // the click expired while the images were made
-  tab.opener = null;
-  return { result: url ? "linked" : "downloaded", composer };
+  return { result: url ? "linked" : "downloaded", composer, text };
 }

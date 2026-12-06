@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/c/:id/image.jpg", "destination": "/api/c?id=:id&img=1" },
-    { "source": "/c/:id", "destination": "/api/c?id=:id" }
+    { "source": "/c/:id", "destination": "/api/c?id=:id" },
+    { "source": "/u/:h/:img", "destination": "/api/u?h=:h&img=:img" },
+    { "source": "/u/:h", "destination": "/api/u?h=:h" }
   ]
 }

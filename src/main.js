@@ -7,8 +7,8 @@ import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard, createShareLink, deleteShareLink } from "./share.js";
-import { initAuth, isSignedIn, openSignIn } from "./auth.js";
+import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile } from "./share.js";
+import { initAuth, isSignedIn, openSignIn, getToken } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -54,12 +54,13 @@ export async function handleFile(file) {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
     const personality = getPersonality(stats);
     who.name = nameFromFile(file.name);
+    const name = who.name ?? google.name;
     const cards = buildCards(stats, personality, getBadges(stats), {
-      name: who.name ?? google.name,
+      name,
       photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
     startPlayer(storyScreen, cards, closeStory);
-    addShareButton(cards, getCaption(stats, personality), { personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
+    addShareButton(cards, getCaption(stats, personality), { name, personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -70,62 +71,73 @@ export async function handleFile(file) {
 }
 
 // Share (#10, #11, #36): every card becomes a PNG, all of them go into one LinkedIn post, and the
-// caption carries the person's own link whose preview shows their cards.
+// caption carries a link whose preview shows the cards. Signed in → the person's own page /u/<name>-<code>,
+// same link every time (api/profile.js); otherwise a 30-day /c/:id link (api/share.js).
 const SHARE_LABEL = "Share all cards on LinkedIn";
 function addShareButton(cards, caption, meta) {
   const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: SHARE_LABEL });
-  // Said before the click, so pressing Share is the consent (PRIVACY.md → Share links).
+  // Said before the click, so pressing Share is the consent (PRIVACY.md → Wrapped page / Share links).
   const note = Object.assign(document.createElement("p"), {
     className: "story-note",
-    textContent: "Sharing uploads one picture of your cards (never your file) to make your link. It's deleted after 30 days.",
+    textContent: isSignedIn()
+      ? "Sharing puts your cards (never your file) on your own Wrapped page, with your name. It stays up until you delete it."
+      : "Sharing uploads one picture of your cards (never your file) to make your link. It's deleted after 30 days.",
   });
   const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
   tip.setAttribute("role", "status");
-  let pngs = null; // made once; a second tap shares straight away
-  const makePngs = async () => {
-    if (pngs) return pngs;
+  // The images start rendering in the background while the story plays (nothing leaves the device),
+  // so Share can open LinkedIn within the click's few seconds. One run, shared by both.
+  let pngs = null, clicked = false;
+  const makePngs = () => (pngs ??= (async () => {
     const out = [];
     for (const [k, card] of cards.entries()) {
-      button.textContent = `Making image ${k + 1} of ${cards.length}…`;
+      if (clicked) button.textContent = `Making image ${k + 1} of ${cards.length}…`;
       out.push(await cardToPng(card));
     }
-    return (pngs = out);
-  };
-  let share = null; // { id, url, deleteToken }: one link per story, however many taps
+    return out;
+  })());
+  setTimeout(() => makePngs().catch(() => { pngs = null; }), 1500); // after the first card's entrance
+  let share = null; // { url, page } or { id, url, deleteToken }: one link per story, however many taps
   const makeLink = async (blobs) => {
     button.textContent = "Making your link…";
-    share ??= await createShareLink(blobs, meta);
+    if (!share) {
+      const profile = await createProfile(blobs, meta, await getToken().catch(() => null));
+      share = profile ? { ...profile, page: true } : await createShareLink(blobs, meta);
+    }
     return share?.url ?? null;
   };
   const deleteButton = () => {
-    const del = Object.assign(document.createElement("button"), { type: "button", className: "story-delete", textContent: "Delete my link" });
+    const del = Object.assign(document.createElement("button"), { type: "button", className: "story-delete", textContent: share.page ? "Delete my page" : "Delete my link" });
     del.addEventListener("click", async () => {
       del.disabled = true;
-      const ok = await deleteShareLink(share.id, share.deleteToken).catch(() => false);
+      const ok = await (share.page ? getToken().then(deleteProfile) : deleteShareLink(share.id, share.deleteToken)).catch(() => false);
       if (ok) share = null;
-      tip.textContent = ok ? "Link deleted ✅" : "Couldn't delete the link. Please try again.";
+      tip.textContent = ok ? "Deleted ✅" : "Couldn't delete it. Please try again.";
     });
     return del;
   };
+  const link = (href, textContent) => Object.assign(document.createElement("a"), { href, target: "_blank", rel: "noopener", textContent });
   button.addEventListener("click", async () => {
     button.disabled = true;
+    clicked = true;
     tip.hidden = true;
     try {
-      const { result, composer } = await shareCard(makePngs, caption, makeLink);
-      const done = share ? "Your link is in the post ✅" : `${cards.length} images downloaded and caption copied ✅`;
+      const { result, composer, text } = await shareCard(makePngs, caption, makeLink);
+      // Images were ready in time → the click still counts and LinkedIn opens now. Otherwise the
+      // browser blocks the tab, so the post is shown first and opens from a fresh click.
+      const tab = result === "linked" || result === "downloaded" ? window.open(composer, "_blank") : null;
+      if (tab) tab.opener = null;
       tip.replaceChildren({
-        linked: `${done} LinkedIn shows your cards under it. Hit Post. `,
-        downloaded: `${done} In LinkedIn, drag the images into the post and hit Post.`,
-        blocked: `${done} `,
+        linked: tab ? "LinkedIn is open with your post ✅ Hit Post there. " : "Your post is ready ✅ ",
+        downloaded: `${cards.length} images downloaded and caption copied ✅ `,
         shared: "Shared ✅ ",
         retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
       }[result] ?? "");
-      if (result === "blocked") {
-        tip.append(Object.assign(document.createElement("a"), {
-          href: composer, target: "_blank", rel: "noopener",
-          textContent: share ? "Open LinkedIn →" : "Open LinkedIn and drag them into the post →",
-        }));
+      if ((result === "linked" || result === "downloaded") && !tab) {
+        tip.append(link(composer, "Open LinkedIn →"));
+        showPost(text, composer, result === "linked" ? null : cards.length);
       }
+      if (share?.page) tip.append(" ", link(share.url, "See your page →"));
       if (share && result !== "retry") tip.append(" ", deleteButton());
       tip.hidden = !tip.textContent;
     } catch (err) {
@@ -134,11 +146,38 @@ function addShareButton(cards, caption, meta) {
       tip.hidden = false;
       console.error(err);
     } finally {
+      clicked = false;
       button.disabled = false;
       button.textContent = SHARE_LABEL;
     }
   });
   storyScreen.append(button, note, tip);
+}
+
+// Says what will happen before LinkedIn opens. The link is a fresh click, so the browser lets the tab open.
+// downloaded: number of card images saved (no share link), or null when the link carries them.
+function showPost(text, composer, downloaded) {
+  const dialog = Object.assign(document.createElement("dialog"), { className: "post-dialog" });
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const open = el("a", { className: "btn btn-blue", href: composer, target: "_blank", rel: "noopener", textContent: "Open LinkedIn" });
+  const later = el("button", { type: "button", className: "post-later", textContent: "Not now" });
+  open.addEventListener("click", () => dialog.close());
+  later.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("close", () => dialog.remove());
+  dialog.append(
+    el("h2", { textContent: "Your LinkedIn post is ready" }),
+    el("p", { textContent: "LinkedIn opens in a new tab with this already written in the post box:" }),
+    el("pre", { textContent: text }),
+    el("p", {
+      textContent: downloaded
+        ? `Your ${downloaded} card images are downloaded: drag them into the post, then press Post.`
+        : "Your cards show as a picture under your link. Nothing is posted until you press Post on LinkedIn.",
+    }),
+    el("div", { className: "post-actions" }),
+  );
+  dialog.lastChild.append(open, later);
+  storyScreen.append(dialog);
+  dialog.showModal();
 }
 
 function closeStory() {
