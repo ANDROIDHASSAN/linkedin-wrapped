@@ -129,11 +129,11 @@ export const deleteProfile = (token) =>
   fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
 
 // All cards in one post. LinkedIn's web links can't carry images, but they unfurl a link's og:image, so:
-// phone → LinkedIn's post box (the app, if installed) opens straight away with the caption in it, no images;
+// phone → share sheet with the caption only (pick LinkedIn, the app's post box opens with it), no images;
 // laptop → the caption carries the person's own /c/:id link, LinkedIn's post box opens with it, and
 // the preview shows all their cards. No link (Worker down) → download every card like before.
 // makePngs: async () => Blob[]; makeLink: async (blobs) => url | null; pickPoster: (blobs) => Blob[] (4 cards).
-// Returns { result, composer, text }. result is "opened" (phone: LinkedIn is opening),
+// Returns { result, composer, text }. result is "shared" / "cancelled" (phone share sheet), "opened" (phone, no sheet: LinkedIn web),
 // "linked" (link in the caption + poster downloaded) or "downloaded" (no link: every card downloaded). On a laptop nothing opens here: making the images outlives the click, so
 // Chrome would block the tab. The page shows the post first and opens LinkedIn from a fresh click.
 export async function shareCard(makePngs, caption, makeLink = async () => null, pickPoster = (b) => b) {
@@ -144,13 +144,19 @@ export async function shareCard(makePngs, caption, makeLink = async () => null, 
   const phone = matchMedia("(pointer: coarse)").matches;
   const blobs = [].concat(await makePngs());
   if (phone) {
-    // One tap → LinkedIn's post box with the caption already in it: no share sheet, no paste. Same tab, so no popup
-    // blocker; with the LinkedIn app installed the phone opens the link in the app and this tab stays put, so the
-    // cards upload (makeLink) carries on behind it. The caption already has the page link (profileUrl) when signed in.
+    // The LinkedIn app ignores the composer link's text (checked on Android, Dec 2026); the share sheet hands it
+    // over, so: text only (no images), pick LinkedIn, the app's post box opens with the caption in it.
+    // The cards upload (makeLink) carries on behind it; the caption already has the page link (profileUrl).
     makeLink(blobs);
-    const composer = COMPOSER_URL + encodeURIComponent(caption);
-    location.href = composer;
-    return { result: "opened", composer, text: caption };
+    const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
+    try {
+      await navigator.share({ text });
+      return { result: "shared", composer, text };
+    } catch (err) {
+      if (err.name === "AbortError") return { result: "cancelled", composer, text }; // closed the sheet: not an error
+    }
+    location.href = composer; // no share sheet: LinkedIn on the web fills in the text
+    return { result: "opened", composer, text };
   }
   const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
   const url = await makeLink(blobs);

@@ -149,6 +149,7 @@ function addShareButton(cards, caption, meta) {
         linked: tab ? `LinkedIn is open with your post ✅ ${addPic}Then hit Post. ` : "Your post is ready ✅ ",
         downloaded: `${cards.length} images downloaded and caption copied ✅ `,
         opened: "Opening LinkedIn ✅ Your caption is copied too, in case the post box comes up empty. ",
+        shared: "Shared ✅ ",
       }[result] ?? "");
       if (desk && !tab) {
         tip.append(link(composer, "Open LinkedIn →"));
