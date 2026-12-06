@@ -181,6 +181,7 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 | 📊 Data & spreadsheets | [#1](../../issues/1) export format · [#4](../../issues/4) parser · [#13](../../issues/13) edge cases |
 | 📱 Browser APIs | [#6](../../issues/6) story player · [#10](../../issues/10) PNG export · [#11](../../issues/11) share flow |
 | ⚙️ Setup & deploy | [#2](../../issues/2) skeleton · [#15](../../issues/15) privacy |
+| ✍️ Writing, design, research, **no coding at all** | see **No-code tasks** below 👇 |
 
 **📋 All tasks**
 
@@ -203,6 +204,25 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 | [#14](../../issues/14) | Works great on phones + screen readers | 🟢 easy | #7 |
 | [#15](../../issues/15) | Privacy lock-down (CSP, no trackers) | 🟢 easy | #2 |
 | [#16](../../issues/16) | v2: full data ZIP → connections cards | 🔴 hard | v1 shipped |
+
+**✍️ No-code tasks** (writing, design, research, testing: zero programming)
+
+| # | Task | Type | Level |
+|:--:|:--|:--:|:--:|
+| [#1](../../issues/1) | Write down what's inside the LinkedIn export + make a fake sample | 📊 research | 🟢 easy |
+| [#17](../../issues/17) | "How to export your data" guide with screenshots | 📝 docs | 🟢 easy |
+| [#18](../../issues/18) | Personality one-liners (3 per personality) | ✍️ writing | 🟢 easy |
+| [#19](../../issues/19) | Fun real-world comparisons ("≈ 4 cricket stadiums") | 🔎 research | 🟢 easy |
+| [#20](../../issues/20) | Design mockups for the 9 cards (Figma / Canva) | 🎨 design | 🟡 medium |
+| [#21](../../issues/21) | Logo + brand colours | 🎨 design | 🟡 medium |
+| [#22](../../issues/22) | Repo social preview image | 🎨 design | 🟢 easy |
+| [#23](../../issues/23) | Launch kit: LinkedIn launch post + captions | 📣 marketing | 🟢 easy |
+| [#24](../../issues/24) | Export sheet/column names in other languages | 🌍 research | 🟢 easy |
+| [#25](../../issues/25) | Manual test checklist (QA) | 🧪 testing | 🟢 easy |
+| [#26](../../issues/26) | Beginner review of our docs | 👀 review | 🟢 easy |
+| [#27](../../issues/27) | FAQ: privacy, how it works, troubleshooting | 📝 docs | 🟢 easy |
+
+All of these are open to start **today**. Filter by the [`no-code`](../../issues?q=is%3Aissue+is%3Aopen+label%3Ano-code) label.
 
 > [!TIP]
 > "Wait for" doesn't always mean wait. Tasks #6–#9 can start **today** using the `SAMPLE_STATS` object in
