@@ -8,6 +8,7 @@ import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard } from "./share.js";
+import { initAuth, isSignedIn, openSignIn } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -20,6 +21,7 @@ document.documentElement.classList.add("js");
 // Who the cards are about. The name comes from LinkedIn's file name
 // (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
 const who = { name: null, photo: null };
+const google = { name: null, photo: null }; // from Google sign-in; the file name and a chosen photo win
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
@@ -46,7 +48,10 @@ export async function handleFile(file) {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
     const personality = getPersonality(stats);
     who.name = nameFromFile(file.name);
-    const cards = buildCards(stats, personality, getBadges(stats), who);
+    const cards = buildCards(stats, personality, getBadges(stats), {
+      name: who.name ?? google.name,
+      photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
+    });
     const player = startPlayer(storyScreen, cards, closeStory);
     addShareButton(player, getCaption(stats, personality));
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
@@ -110,6 +115,7 @@ dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
 dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropZone.classList.remove("over");
+  if (!isSignedIn()) return openSignIn(); // Google sign-in comes first
   if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
 });
 
@@ -157,6 +163,24 @@ if (guide) {
     });
   });
 }
+
+// Google sign-in (unlocks the upload box) also fills the name and photo on the cards.
+let googlePhotoUrl = null;
+initAuth({
+  buttons: document.querySelectorAll("[data-sign-in]"),
+  slot: document.getElementById("user-slot"),
+  onUser: (user) => {
+    google.name = user?.name || null;
+    const url = user?.photoUrl ?? null;
+    if (url === googlePhotoUrl) return; // Clerk calls this on every change; fetch each photo once
+    googlePhotoUrl = url;
+    // A promise, so an upload right after sign-in waits for it (handleFile awaits it).
+    // Same 320px on-device copy as an uploaded photo, so the PNG export can draw it.
+    google.photo = url
+      ? fetch(url).then((r) => r.blob()).then(photoToDataUrl).catch((err) => { console.error(err); return null; }) // no photo → initials
+      : null;
+  },
+});
 
 // Sections fade in as they scroll into view.
 const io = new IntersectionObserver((entries) => {
