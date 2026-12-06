@@ -5,7 +5,7 @@
 // DELETE /api/profile Authorization: Bearer <Clerk token> → 204, everything for that person is gone.
 // Stored until deleted (PRIVACY.md → Wrapped profile). Never the analytics file or raw numbers.
 import { put, del, list } from "@vercel/blob";
-import { json, error, sha256, rateLimited } from "./_share.js";
+import { json, error, sha256, rateLimited, publicOrigin } from "./_share.js";
 import { userId } from "./_auth.js";
 import { profilePaths, readProfile, slug, PERSONALITY } from "./_profile.js";
 
@@ -55,7 +55,7 @@ export async function POST(request) {
   const v = Date.now().toString(36); // new image URLs after every share, so no cache shows the old cards
   await put(paths.json, JSON.stringify({ name, personality, year, cards: cards.length, v }),
     { ...opts, contentType: "application/json" });
-  return json({ url: `${new URL(request.url).origin}/u/${slug(name)}${code}` }, 201);
+  return json({ url: `${publicOrigin(request)}/u/${slug(name)}${code}` }, 201);
 }
 
 export async function DELETE(request) {

@@ -2,7 +2,7 @@
 // DELETE /api/share?id=<id> with header X-Delete-Token → 204.
 // Only the finished collage is uploaded, never the analytics file (PRIVACY.md → Share link).
 import { put, del } from "@vercel/blob";
-import { ID, TTL_DAYS, paths, json, error, sha256, readMeta, rateLimited } from "./_share.js";
+import { ID, TTL_DAYS, paths, json, error, sha256, readMeta, rateLimited, publicOrigin } from "./_share.js";
 
 const MAX_BYTES = 1024 * 1024;
 const isJpeg = (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
@@ -34,7 +34,7 @@ export async function POST(request) {
     put(paths(id).jpg, Buffer.from(bytes), { ...opts, contentType: "image/jpeg" }),
     put(paths(id).json, JSON.stringify({ year, personality, deleteHash: await sha256(deleteToken) }), { ...opts, contentType: "application/json" }),
   ]);
-  return json({ id, url: `${new URL(request.url).origin}/c/${id}`, deleteToken }, 201);
+  return json({ id, url: `${publicOrigin(request)}/c/${id}`, deleteToken }, 201);
 }
 
 export async function DELETE(request) {

@@ -3,6 +3,13 @@
 // shares/<id>.jpg (the collage) and shares/<id>.json ({ year, personality, deleteHash }).
 import { get } from "@vercel/blob";
 
+// Where a share link points. A preview deployment sits behind Vercel's login, so a link to it shows
+// LinkedIn the login page; previews share production's Blob store, so the production domain works.
+export const publicOrigin = (request) =>
+  process.env.VERCEL_ENV === "preview" && process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : new URL(request.url).origin;
+
 export const ID = /^[0-9a-f]{16}$/;
 export const TTL_DAYS = 30; // PRIVACY.md
 export const paths = (id) => ({ jpg: `shares/${id}.jpg`, json: `shares/${id}.json` });
