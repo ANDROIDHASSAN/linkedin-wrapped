@@ -31,7 +31,7 @@ function download(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-// A link preview shows one 1.91:1 image, so every card goes side by side on one 1200×627 picture.
+// A link preview shows one 1.91:1 image, so the cards it gets go side by side on one 1200×627 picture.
 const W = 1200, H = 627, GAP = 8;
 export async function collage(blobs) {
   const rows = blobs.length > 6 ? 2 : 1, cols = Math.ceil(blobs.length / rows);
@@ -73,10 +73,10 @@ export async function poster(blobs) {
 
 // Share link (#36): uploads the collage (never the analytics file), gets back /c/:id.
 // Same-origin Vercel function: api/share.js. Returns { id, url, deleteToken } or null.
-export async function createShareLink(blobs, { personality, year }) {
+export async function createShareLink(blobs, { personality, year }, cover = blobs) {
   try {
     const form = new FormData();
-    form.append("image", await collage(blobs), "wrapped.jpg");
+    form.append("image", await collage(cover), "wrapped.jpg");
     form.append("personality", personality ?? "");
     form.append("year", String(year ?? ""));
     const res = await fetch("/api/share", { method: "POST", body: form });
@@ -98,11 +98,11 @@ async function cardJpeg(png) {
 
 // Signed-in share (#profile): the person's own page /u/<name>-<code>, same link every time, kept until
 // they delete it. api/profile.js. Returns { url } or null (no token, offline, rate limited).
-export async function createProfile(blobs, { name, personality, year }, token) {
+export async function createProfile(blobs, { name, personality, year }, token, cover = blobs) {
   if (!token) return null;
   try {
     const form = new FormData();
-    form.append("og", await collage(blobs), "og.jpg");
+    form.append("og", await collage(cover), "og.jpg");
     for (const [k, jpg] of (await Promise.all(blobs.map(cardJpeg))).entries()) form.append("card", jpg, `${k}.jpg`);
     form.append("name", name ?? "");
     form.append("personality", personality ?? "");

@@ -109,8 +109,10 @@ function addShareButton(cards, caption, meta) {
   const makeLink = async (blobs) => {
     button.textContent = "Making your link…";
     if (!share) {
-      const profile = await createProfile(blobs, meta, await getToken().catch(() => null));
-      share = profile ? { ...profile, page: true } : await createShareLink(blobs, meta);
+      // The link preview is a small thumbnail: 12 cards there can't be read, the 2 that matter most can.
+      const cover = pickPoster(blobs).slice(0, 2);
+      const profile = await createProfile(blobs, meta, await getToken().catch(() => null), cover);
+      share = profile ? { ...profile, page: true } : await createShareLink(blobs, meta, cover);
     }
     return share?.url ?? null;
   };
