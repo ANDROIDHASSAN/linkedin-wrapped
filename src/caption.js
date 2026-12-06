@@ -30,5 +30,5 @@ export function getCaption(stats, personality, random = Math.random) {
     `LinkedIn doesn't do a Wrapped. So here's mine for ${y}.${lines ? `\n\n${lines}` : ""}`,
   ].filter(Boolean);
   const body = templates[Math.floor(random() * templates.length)];
-  return `${body}\n\n${TAG_LINE}\nMake yours: ${SITE}\n#LinkedInWrapped`;
+  return `${body}\n\n${TAG_LINE}\n#LinkedInWrapped\n\nMake yours 👇\n${SITE}`; // link last: easy to find and tap
 }
