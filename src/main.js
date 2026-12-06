@@ -137,25 +137,22 @@ photoInput.addEventListener("change", async () => {
   }
 });
 
-// Export guide (#17): steps through the mock-up; clicking a step jumps to it.
+// Export guide (#17): the recording drives which step is lit; clicking a step jumps the video there.
 const guide = document.querySelector(".guide");
 if (guide) {
-  const cursor = guide.querySelector(".cursor");
-  const show = (step) => {
-    guide.dataset.s = step;
-    cursor.classList.remove("click");
-    setTimeout(() => cursor.classList.add("click"), 900); // "click" once the cursor arrives
-  };
-  let step = 1;
-  show(step);
-  let timer = matchMedia("(prefers-reduced-motion: reduce)").matches ? null : setInterval(() => show(step = step % 5 + 1), 2600);
+  const video = guide.querySelector(".mock-video");
+  const starts = [0, 1.5, 7.5, 9.3, 13.8]; // seconds where steps 1..5 begin in assets/export-guide.mp4
+  const stepAt = (t) => starts.findLastIndex((s) => t >= s) + 1;
+  const sync = () => { guide.dataset.s = stepAt(video.currentTime); };
+  video.addEventListener("timeupdate", sync);
+  sync();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {}); // blocked autoplay just leaves the poster
   guide.querySelectorAll("[data-step]").forEach((li) => {
     li.tabIndex = 0; // keyboard users can pick a step too (Enter / Space)
     li.setAttribute("role", "button");
     const pick = () => {
-      clearInterval(timer); // the reader took over
-      timer = null;
-      show(step = Number(li.dataset.step));
+      video.currentTime = starts[li.dataset.step - 1];
+      sync();
     };
     li.addEventListener("click", pick);
     li.addEventListener("keydown", (e) => {
