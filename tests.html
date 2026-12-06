@@ -84,6 +84,29 @@
     check("parse: other workbook → NOT_LINKEDIN", await errorCode(parse.parseExport(sampleFile({ Sheet1: [["Name"], ["Asha"]] }, "budget.xlsx"))), "NOT_LINKEDIN");
     check("parse: header only → EMPTY", await errorCode(parse.parseExport(sampleFile({ ...SAMPLE_EXPORT, ENGAGEMENT: [["Date", "Impressions", "Engagements"]] }))), "EMPTY");
 
+    // ── Stats (#5): numbers worked out by hand from fixtures/sample-export.js, 2026 only ──
+    // impressions 100+0+1200+300+210 = 1810 · engagements 5+0+60+9+6 = 80 · March 1200+300 = 1500
+    // active days: 4 (Jan 6 had 0) · top post: post/a 1100 (post/old has 5000 but is from 2025)
+    // followers gained 3+40+7 = 50 · total 2100 on 12/6/2026 · start unknown (no unfollow data)
+    check("stats: fixture year 2026", stats.computeStats(raw, 2026), {
+      year: 2026, impressions: 1810, engagements: 80, engagementRate: 80 / 1810,
+      bestMonth: { month: "Mar", impressions: 1500 },
+      topPost: { url: "https://example.com/post/a", date: "2026-03-14", impressions: 1100, engagements: 60 },
+      followers: { start: null, end: 2100, gained: 50 },
+      activeDays: 4,
+    });
+    check("stats: same keys as SAMPLE_STATS", Object.keys(stats.computeStats(raw, 2026)), Object.keys(SAMPLE_STATS));
+
+    const d = (s) => new Date(s + "T00:00:00Z");
+    const tiny = { ENGAGEMENT: [["Date", "Impressions", "Engagements"], [d("2026-02-01"), 10, 1], [d("2026-02-02"), 30, 2], [d("2026-07-09"), 20, 0]] };
+    const tinyStats = stats.computeStats(tiny, 2026);
+    check("stats: 3-row example", [tinyStats.impressions, tinyStats.engagements, tinyStats.bestMonth, tinyStats.activeDays], [60, 3, { month: "Feb", impressions: 40 }, 3]);
+    check("stats: no top-posts / followers sheet → null", [tinyStats.topPost, tinyStats.followers], [null, null]);
+
+    const zero = stats.computeStats({ ENGAGEMENT: [["Date", "Impressions", "Engagements"], [d("2026-01-01"), 0, 0]] }, 2026);
+    check("stats: zero impressions → rate and best month null, no crash", [zero.engagementRate, zero.bestMonth, zero.activeDays], [null, null, 0]);
+    check("stats: other year counts nothing", stats.computeStats(raw, 2024).impressions, 0);
+
     // ── Contributors page: bad entries in contributors.json are skipped, never shown ──
     const { cleanContributor } = await import("./src/contributors.js");
     check("contributor: valid entry kept", cleanContributor({ name: " Asha ", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/" }),
