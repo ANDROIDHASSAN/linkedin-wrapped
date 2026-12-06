@@ -127,7 +127,7 @@ without waiting for each other. **Don't change them without saying so in the iss
 
 ```js
 // src/parse.js
-export async function parseExport(file)          // → { "ENGAGEMENT": [ {...}, ... ], ... }
+export async function parseExport(file)          // → { "ENGAGEMENT": [ [cell, cell, ...], ... ], ... }  rows as arrays, cells cleaned (layouts: fixtures/sample-export.js)
 export class ExportError extends Error { code }  // code: "WRONG_TYPE" | "NOT_LINKEDIN" | "EMPTY"
 
 // src/stats.js
