@@ -224,6 +224,8 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 | [#26](../../issues/26) | Beginner review of our docs | 👀 review | 🟢 easy |
 | [#27](../../issues/27) | FAQ: privacy, how it works, troubleshooting | 📝 docs | 🟢 easy |
 
+Prepared references: [personality one-liners](docs/copy/personalities.md), [number comparisons and sources](docs/copy/comparisons.md), [manual QA checklist](docs/test-checklist.md), and [FAQ](docs/FAQ.md).
+
 All of these are open to start **today**. Filter by the [`no-code`](../../issues?q=is%3Aissue+is%3Aopen+label%3Ano-code) label.
 
 **☁️ v2: backend tasks** (Cloudflare Workers, JavaScript, serverless)
