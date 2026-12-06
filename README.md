@@ -155,7 +155,7 @@ Cards are **1080 × 1350** (4:5), the size that fills the LinkedIn feed on a pho
 |:--|:--|
 | "Paste your profile link" | Needs scraping. Breaks LinkedIn's terms, costs money per user, breaks without warning |
 | "Sign in with LinkedIn" | Only gives name, photo and email. No post data |
-| A backend or database | Nothing to host, pay for, or leak |
+| A backend in v1 | Nothing to host, pay for, or leak. v2 adds a small **optional** serverless one that never sees your file |
 | "You're in the top 5%" | We can't see other users' data. A made-up percentile is a lie |
 
 <picture>
@@ -182,6 +182,7 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 | 📱 Browser APIs | [#6](../../issues/6) story player · [#10](../../issues/10) PNG export · [#11](../../issues/11) share flow |
 | ⚙️ Setup & deploy | [#2](../../issues/2) skeleton · [#15](../../issues/15) privacy |
 | ✍️ Writing, design, research, **no coding at all** | see **No-code tasks** below 👇 |
+| ☁️ Backend, APIs, databases (v2) | [#28](../../issues/28) Worker setup · [#32](../../issues/32) D1 schema · [#35](../../issues/35) share links · see **v2 backend tasks** below 👇 |
 
 **📋 All tasks**
 
@@ -224,6 +225,32 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 
 All of these are open to start **today**. Filter by the [`no-code`](../../issues?q=is%3Aissue+is%3Aopen+label%3Ano-code) label.
 
+**☁️ v2: backend tasks** (Cloudflare Workers, JavaScript, serverless)
+
+v2 adds a live counter, shareable links with a card preview, honest "top X%" stats and AI captions.
+**Your LinkedIn file still never leaves your browser**: the backend only gets tiny, opt-in bits of data.
+Design, API and database: [`docs/ARCHITECTURE.md` → section 11](docs/ARCHITECTURE.md#11-v2-the-backend-optional-extras).
+
+| # | Task | Level | Wait for |
+|:--:|:--|:--:|:--:|
+| [#28](../../issues/28) | Set up the Cloudflare Worker project | 🟡 medium | — |
+| [#29](../../issues/29) | Auto-deploy with GitHub Actions | 🟡 medium | #28 |
+| [#30](../../issues/30) | Router, JSON helpers, error format, CORS | 🟡 medium | #28 |
+| [#31](../../issues/31) | Rate limiting on every write endpoint | 🟡 medium | #30 |
+| [#32](../../issues/32) | D1 database schema + migrations | 🟡 medium | #28 |
+| [#33](../../issues/33) | Live "X people got their Wrapped" counter | 🟡 medium | #31, #32 |
+| [#34](../../issues/34) | "You're one of 12% Viral Villains" stats | 🟡 medium | #33 |
+| [#35](../../issues/35) | Shareable links with card preview (`/c/:id`) | 🔴 hard | #31, #32 |
+| [#36](../../issues/36) | "Create share link" button (opt-in) | 🟡 medium | #35, #10 |
+| [#37](../../issues/37) | Honest "Top X%" percentiles (opt-in) | 🔴 hard | #31, #32 |
+| [#38](../../issues/38) | ✨ AI caption endpoint with budget cap | 🔴 hard | #31 |
+| [#39](../../issues/39) | Backend tests (Vitest) + CI | 🟡 medium | #28 |
+| [#40](../../issues/40) | Privacy & security review for v2 | 🟡 medium | #33, #35 |
+| [#41](../../issues/41) | Monitoring, alerts, free-tier limits | 🟢 easy | #29 |
+| [#16](../../issues/16) | Full data ZIP → connections cards (frontend) | 🔴 hard | v1 shipped |
+
+Filter by the [`backend`](../../issues?q=is%3Aissue+is%3Aopen+label%3Abackend) label.
+
 > [!TIP]
 > "Wait for" doesn't always mean wait. Tasks #6–#9 can start **today** using the `SAMPLE_STATS` object in
 > [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md#the-stats-object).
@@ -258,6 +285,8 @@ linkedin-wrapped/
 ├── assets/             images for this README
 └── docs/ARCHITECTURE.md
 ```
+
+**v2 backend:** <img src="https://img.shields.io/badge/Cloudflare%20Workers-F38020?style=flat-square&logo=cloudflareworkers&logoColor=white" alt="Cloudflare Workers"/> <img src="https://img.shields.io/badge/D1-database-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="D1"/> <img src="https://img.shields.io/badge/R2-storage-F38020?style=flat-square&logo=cloudflare&logoColor=white" alt="R2"/> in `backend/`, plain JavaScript, no framework.
 
 Adding any other library needs a reason in the PR.
 

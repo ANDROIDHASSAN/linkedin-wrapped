@@ -258,6 +258,140 @@ parser exists, using `SAMPLE_STATS` above.
 |---|---|---|
 | File upload, not "paste profile link" | Scraping breaks LinkedIn's terms, costs money, breaks often | Scraping APIs |
 | No login | "Sign in with LinkedIn" only gives name/photo/email, no post data | OAuth |
-| No backend | Nothing to host, pay for, or leak | Node/Python server |
+| No backend **in v1** | Nothing to host, pay for, or leak | Node/Python server |
 | Vanilla JS, no framework | Beginners can contribute on day one; nothing to build | React / Next.js |
-| Fixed badge thresholds | We can't see other users' data; fake percentiles = lying | "Top 5%" |
+| Fixed badge thresholds in v1 | We can't see other users' data; fake percentiles = lying | "Top 5%" |
+| v2 backend = Cloudflare Workers | JavaScript, serverless, free tier, database (D1) + file storage (R2) in one place; frontend stays on GitHub Pages | Express server on a VPS |
+
+---
+
+## 11. v2: the backend (optional extras)
+
+v1 works with **no backend**. v2 adds a small serverless backend for things a browser can't do alone:
+a live counter, shareable links with a preview image, honest percentiles, and AI captions.
+
+### 🔒 The backend's data rules (non-negotiable)
+
+1. **The LinkedIn export file and its rows never reach the backend.** Ever. Only the small things listed below.
+2. Everything except the anonymous counter is **opt-in**: the user clicks a button that says exactly what gets sent.
+3. **No names, no post links, no post text, no emails** in any request.
+4. **IP addresses are never stored** (not in the database, not in our logs). They're only used in memory for rate limiting.
+5. Everything stored has an **expiry** and a way to **delete** it.
+
+| What the browser sends | When | Stored? |
+|---|---|---|
+| `{ personality, year }` | every time a Wrapped is generated | only as +1 to a counter |
+| card PNG + `{ personality, year }` | user clicks **Create share link** | yes, 30 days, deletable |
+| number **buckets** (e.g. impressions `"50k-500k"`) | user ticks **Compare me with others** | only as +1 to a bucket count |
+| the numbers in `stats` + personality | user clicks **✨ AI caption** | no, sent to the AI model and forgotten |
+
+### Big picture
+
+```mermaid
+flowchart LR
+    subgraph B ["🌐 Browser · GitHub Pages"]
+        APP[our app]
+    end
+
+    subgraph CF ["☁️ Cloudflare Worker · backend/"]
+        API[router + CORS + rate limit]
+        API --> EV["/api/events + /api/stats<br/>counters"]
+        API --> SH["/api/share + /c/:id<br/>share links"]
+        API --> PC["/api/percentiles<br/>honest top X%"]
+        API --> AI["/api/caption<br/>AI captions"]
+    end
+
+    APP -->|tiny JSON, never the file| API
+    EV --> D1[(D1 database)]
+    PC --> D1
+    SH --> D1
+    SH --> R2[(R2 storage<br/>card PNGs)]
+    AI --> LLM{{"LLM API<br/>key is a secret"}}
+    LI[(LinkedIn)] -->|reads og:image| SH
+```
+
+### Share link flow
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant App as Browser app
+    participant W as Worker
+    participant R2
+    participant DB as D1
+    participant LI as LinkedIn
+
+    User->>App: clicks "Create share link" (opt-in)
+    App->>W: POST /api/share (card PNG + personality + year)
+    W->>R2: store PNG as shares/{id}.png
+    W->>DB: insert share row (id, hashed delete token, expires_at)
+    W-->>App: { id, url, deleteToken }
+    User->>LI: posts the link
+    LI->>W: GET /c/{id}
+    W-->>LI: HTML with og:image = /c/{id}/image.png
+    Note over LI: LinkedIn shows the card as the link preview
+```
+
+### API
+
+| Method | Path | Body / params | Returns |
+|---|---|---|---|
+| GET | `/api/health` | — | `{ ok: true }` |
+| POST | `/api/events/wrapped` | `{ personality, year }` | `204` |
+| GET | `/api/stats` | — | `{ total, personalities: { "rising-star": 123, ... } }` |
+| POST | `/api/share` | form-data: `image` (PNG ≤ 1 MB), `personality`, `year` | `{ id, url, deleteToken }` |
+| GET | `/c/:id` | — | HTML page with Open Graph tags + "Get your own Wrapped" button |
+| GET | `/c/:id/image.png` | — | the PNG |
+| DELETE | `/api/share/:id` | header `X-Delete-Token` | `204` |
+| POST | `/api/percentiles` | `{ buckets: { impressions: "50k-500k", ... } }` | `204` |
+| GET | `/api/percentiles` | — | counts per bucket, or `{ ready: false }` if fewer than 1,000 entries |
+| POST | `/api/caption` | `{ stats, personality }` (numbers only) | `{ caption }` |
+
+Errors always look like `{ "error": { "code": "RATE_LIMITED", "message": "..." } }`.
+
+### Database (D1)
+
+```sql
+CREATE TABLE counters           (name TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE personality_counts (id   TEXT PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0);
+CREATE TABLE bucket_counts      (metric TEXT, bucket TEXT, n INTEGER NOT NULL DEFAULT 0,
+                                 PRIMARY KEY (metric, bucket));
+CREATE TABLE shares             (id TEXT PRIMARY KEY, delete_token_hash TEXT NOT NULL,
+                                 personality TEXT, year INTEGER,
+                                 created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL);
+```
+
+### Folder layout
+
+```
+backend/
+├── wrangler.toml        Worker config: D1 + R2 + rate-limit bindings, dev/prod envs
+├── migrations/          D1 SQL migrations (0001_init.sql, ...)
+├── src/
+│   ├── index.js         router: matches the path → calls a handler
+│   ├── http.js          JSON helpers, error format, CORS
+│   ├── events.js        /api/events, /api/stats
+│   ├── share.js         /api/share, /c/:id
+│   ├── percentiles.js   /api/percentiles
+│   └── caption.js       /api/caption
+└── test/                Vitest tests
+```
+
+### v2 task order
+
+```mermaid
+flowchart LR
+    T28["#28 Worker setup"] --> T29["#29 Deploy pipeline"] --> T41["#41 Monitoring"]
+    T28 --> T30["#30 Router + CORS"] --> T31["#31 Rate limiting"]
+    T28 --> T32["#32 D1 schema"]
+    T28 --> T39["#39 Backend tests"]
+    T31 --> T33["#33 Live counter"]
+    T32 --> T33 --> T34["#34 Personality %"]
+    T31 --> T35["#35 Share links API"]
+    T32 --> T35 --> T36["#36 Share link button"]
+    T31 --> T37["#37 Honest percentiles"]
+    T32 --> T37
+    T31 --> T38["#38 AI captions"]
+    T33 --> T40["#40 Privacy review"]
+    T35 --> T40
+```
