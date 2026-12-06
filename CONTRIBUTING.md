@@ -2,6 +2,10 @@
 
 Never made a pull request before? Perfect, this page is for you. Follow it exactly once and you'll know how.
 
+> 🌱 **Never written any code?** Start with [**Zero to your first contribution (PDF)**](docs/zero-to-first-contribution.pdf).
+> It covers tasks you can do without code, GitHub Desktop (no commands), AI code editors (Google Antigravity, Kiro),
+> Hindi + English videos for Git, HTML, CSS and JavaScript, and a one-week plan.
+
 ## 0. What you need
 
 - A GitHub account
