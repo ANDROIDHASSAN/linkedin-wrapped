@@ -18,6 +18,12 @@ const fileInput = document.getElementById("file-input");
 
 document.documentElement.classList.add("js");
 
+// "Made by" contribution grid: 7 rows × 24 weeks, fixed pseudo-random shades and blink delays.
+const commits = document.querySelector(".commits");
+const rnd = (i) => Math.abs(Math.sin(i * 12.9898) * 43758.5453) % 1;
+if (commits) commits.innerHTML = Array.from({ length: 168 }, (_, i) =>
+  `<i style="--l:${[.06, .06, .18, .35, .6, .9][Math.floor(rnd(i) * 6)]};--d:${(rnd(i + 999) * 7).toFixed(1)}s"></i>`).join("");
+
 // Who the cards are about. The name comes from LinkedIn's file name
 // (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
 const who = { name: null, photo: null };
