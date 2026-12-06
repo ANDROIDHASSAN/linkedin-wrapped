@@ -168,12 +168,20 @@ if (guide) {
   const sync = () => { guide.dataset.s = stepAt(video.currentTime); };
   video.addEventListener("timeupdate", sync);
   sync();
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {}); // blocked autoplay just leaves the poster
+  // Safari blocks autoplay in Low Power Mode and can pause off-screen video, so retry when it
+  // scrolls into view, and always play on a click (a user gesture is never blocked).
+  const play = () => video.play().catch(() => {}); // still blocked: the poster stays
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    play();
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && video.paused) play(); }).observe(video);
+  }
+  video.addEventListener("click", play);
   guide.querySelectorAll("[data-step]").forEach((li) => {
     li.tabIndex = 0; // keyboard users can pick a step too (Enter / Space)
     li.setAttribute("role", "button");
     const pick = () => {
       video.currentTime = starts[li.dataset.step - 1];
+      play();
       sync();
     };
     li.addEventListener("click", pick);
