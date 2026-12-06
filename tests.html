@@ -154,6 +154,8 @@
     const { cleanContributor } = await import("./src/contributors.js");
     check("contributor: valid entry kept", cleanContributor({ name: " Asha ", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/" }),
       { name: "Asha", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/", role: "Contributor" });
+    check("contributor: LinkedIn only is enough", cleanContributor({ name: "Pri", linkedin: "https://www.linkedin.com/in/pri/" }),
+      { name: "Pri", github: null, linkedin: "https://www.linkedin.com/in/pri/", role: "Contributor" });
     check("contributor: missing name skipped", cleanContributor({ github: "asha-dev" }), null);
     check("contributor: bad GitHub username skipped", cleanContributor({ name: "X", github: "a/../b" }), null);
     check("contributor: non-LinkedIn link dropped", cleanContributor({ name: "X", github: "x", linkedin: "javascript:alert(1)" }).linkedin, null);
