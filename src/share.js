@@ -129,40 +129,30 @@ export const deleteProfile = (token) =>
   fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
 
 // All cards in one post. LinkedIn's web links can't carry images, but they unfurl a link's og:image, so:
-// phone → share sheet with every card attached (pick LinkedIn, the app opens the post with them in);
+// phone → LinkedIn's post box (the app, if installed) opens straight away with the caption in it, no images;
 // laptop → the caption carries the person's own /c/:id link, LinkedIn's post box opens with it, and
 // the preview shows all their cards. No link (Worker down) → download every card like before.
 // makePngs: async () => Blob[]; makeLink: async (blobs) => url | null; pickPoster: (blobs) => Blob[] (4 cards).
-// Returns { result, composer, text }. result: result is "shared", "cancelled", "retry" (share sheet needs a fresh
-// tap), "linked" (link in the caption + poster downloaded) or "downloaded" (no link: every card downloaded). On a laptop nothing opens here: making the images outlives the click, so
+// Returns { result, composer, text }. result is "opened" (phone: LinkedIn is opening),
+// "linked" (link in the caption + poster downloaded) or "downloaded" (no link: every card downloaded). On a laptop nothing opens here: making the images outlives the click, so
 // Chrome would block the tab. The page shows the post first and opens LinkedIn from a fresh click.
 export async function shareCard(makePngs, caption, makeLink = async () => null, pickPoster = (b) => b) {
   // Copy now, while the click still counts: after the images are made the browser may refuse.
   // (The LinkedIn tab can't be opened early either: html-to-image waits on requestAnimationFrame,
   // which stops in a background tab, so the images would never finish.)
   navigator.clipboard?.writeText(caption).catch(() => {});
-  const phone = matchMedia("(pointer: coarse)").matches; // desktop share sheets (macOS) have no LinkedIn
+  const phone = matchMedia("(pointer: coarse)").matches;
   const blobs = [].concat(await makePngs());
-  const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
-  // Chrome refuses a share of more than 10 files with the same NotAllowedError as an expired tap
-  // (navigator_share.cc kMaxSharedFileCount), and canShare() doesn't check it. 12+ cards → keep the first 10.
-  const phoneFiles = files.slice(0, 10);
-  if (phone && navigator.canShare?.({ files: phoneFiles })) {
-    // Share sheet first, upload in the background: waiting for the upload outlived the tap, so the
-    // sheet was refused and a second tap was needed. The caption already has the page link (profileUrl) when signed in.
-    const linking = makeLink(blobs);
-    const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
-    try {
-      await navigator.share({ files: phoneFiles, text }); // some apps drop the text: the caption is on the clipboard too
-      await linking;
-      return { result: "shared", composer, text };
-    } catch (err) {
-      await linking;
-      if (err.name === "AbortError") return { result: "cancelled", composer, text }; // closed the sheet: not an error
-      if (err.name === "NotAllowedError") return { result: "retry", composer, text }; // images outlived the tap
-      throw err;
-    }
+  if (phone) {
+    // One tap → LinkedIn's post box with the caption already in it: no share sheet, no paste. Same tab, so no popup
+    // blocker; with the LinkedIn app installed the phone opens the link in the app and this tab stays put, so the
+    // cards upload (makeLink) carries on behind it. The caption already has the page link (profileUrl) when signed in.
+    makeLink(blobs);
+    const composer = COMPOSER_URL + encodeURIComponent(caption);
+    location.href = composer;
+    return { result: "opened", composer, text: caption };
   }
+  const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
   const url = await makeLink(blobs);
   const text = url ? caption.replace(SITE, url) : caption;
   const composer = COMPOSER_URL + encodeURIComponent(text);

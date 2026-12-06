@@ -148,15 +148,14 @@ function addShareButton(cards, caption, meta) {
       tip.replaceChildren({
         linked: tab ? `LinkedIn is open with your post ✅ ${addPic}Then hit Post. ` : "Your post is ready ✅ ",
         downloaded: `${cards.length} images downloaded and caption copied ✅ `,
-        shared: "Shared ✅ Your caption is copied too: if LinkedIn's post box is empty, long-press it and Paste. ",
-        retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
+        opened: "Opening LinkedIn ✅ Your caption is copied too, in case the post box comes up empty. ",
       }[result] ?? "");
       if (desk && !tab) {
         tip.append(link(composer, "Open LinkedIn →"));
         showPost(text, composer, result === "downloaded" ? cards.length : null, addPic);
       }
       if (share?.page) tip.append(" ", link(share.url, "See your page →"));
-      if (share && result !== "retry") tip.append(" ", deleteButton());
+      if (share) tip.append(" ", deleteButton());
       tip.hidden = !tip.textContent;
     } catch (err) {
       pngs = null;
