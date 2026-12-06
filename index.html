@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>LinkedIn Wrapped: your LinkedIn year as story cards</title>
-  <meta name="description" content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share it in one tap. Your data never leaves your browser.">
-  <meta name="theme-color" content="#0d0b1e">
+  <title>LinkedIn Wrapped</title>
+  <meta name="description" content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share one in a tap. The file is read on your device and never uploaded.">
+  <meta name="theme-color" content="#2b3aff">
 
   <meta property="og:title" content="LinkedIn Wrapped">
-  <meta property="og:description" content="Your LinkedIn year as swipeable story cards. No login, no server, no scraping.">
+  <meta property="og:description" content="Your LinkedIn year as story cards. No login, no server, no scraping.">
   <meta property="og:type" content="website">
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%232b3aff'/><rect x='6' y='7' width='6' height='3' rx='1.5' fill='white'/><rect x='13' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/><rect x='20' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/></svg>">
   <link rel="stylesheet" href="styles.css">
 
   <!-- Libraries (pinned versions + integrity hashes). Bump only on purpose, in its own PR,
@@ -25,35 +25,130 @@
   <script type="module" src="src/main.js"></script>
 </head>
 <body>
-  <main>
-    <!-- Upload screen: issue #3 builds the drop zone here -->
-    <section id="upload" class="screen">
-      <p class="eyebrow">Your year, wrapped</p>
-      <h1><span class="grad">LinkedIn</span> Wrapped</h1>
-      <p class="lead">Drop your LinkedIn Analytics file. Swipe your story. Post it in one tap.</p>
-      <p class="privacy">🔒 Your file never leaves your browser.</p>
+  <div id="upload">
+    <header class="band" style="padding-block:0">
+      <nav class="wrap nav" aria-label="Main">
+        <a class="mark" href="./"><span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>LinkedIn Wrapped</a>
+        <div class="nav-links">
+          <a class="hide-sm" href="#how">How it works</a>
+          <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">GitHub</a>
+        </div>
+      </nav>
+    </header>
 
-      <div id="drop-zone" class="drop-zone" aria-live="polite">
-        <span class="badge">🚧 Being built in the open</span>
-        <p>The upload box lands here soon (<a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3">issue #3</a>).</p>
+    <main>
+      <section class="band" style="padding-top:0">
+        <div class="wrap top">
+          <div class="hero">
+            <div>
+              <h1>Your LinkedIn year, as a story you'd actually post.</h1>
+              <p class="lead">Drop the Analytics file LinkedIn already gives you. Get nine cards about your year, your LinkedIn personality and the badges you earned. Share one in a tap.</p>
+            </div>
+
+            <!-- Issue #3 turns this panel into the real drop zone -->
+            <div class="drop" id="drop-zone" aria-live="polite">
+              <h2>Drop your Analytics file</h2>
+              <p>The <b>.xlsx</b> from LinkedIn → Analytics → Export.</p>
+              <div class="row">
+                <span class="btn btn-ink" role="button" aria-disabled="true">Choose file</span>
+                <span class="soon">Upload opens soon. <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3">Help build it</a></span>
+              </div>
+              <p id="upload-error" class="error" role="alert" hidden></p>
+              <div class="safe">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+                <span>Read on your device. Never uploaded, no login, no tracking.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="strip" role="list" aria-label="Sample Wrapped cards">
+            <article class="card c-cobalt" role="listitem">
+              <div class="bars" aria-hidden="true"><i class="run"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <p class="k">Impressions in 2026</p>
+              <p class="big">123,456</p>
+              <p class="s">About 4 full Wankhede Stadiums reading your posts.</p>
+            </article>
+            <article class="card c-coral" role="listitem">
+              <div class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+              <p class="k">Your loudest month</p>
+              <p class="big">March</p>
+              <p class="s">34,000 impressions in 31 days.</p>
+            </article>
+            <article class="card c-lime" role="listitem">
+              <div class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+              <span class="tier">You are</span>
+              <p class="mid">The Rising Star</p>
+              <p class="s">+1,300 followers. Your audience grew faster than your coffee bill.</p>
+            </article>
+            <article class="card c-night" role="listitem">
+              <div class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+              <span class="tier">Epic badge</span>
+              <p class="k">Followers gained</p>
+              <p class="big">+1,300</p>
+              <p class="s">From 800 to 2,100 this year.</p>
+            </article>
+            <article class="card c-white" role="listitem">
+              <div class="bars" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+              <span class="tier">Rare badge</span>
+              <p class="k">Engagement rate</p>
+              <p class="big">3.7%</p>
+              <p class="s">4,567 likes, comments and shares.</p>
+            </article>
+          </div>
+          <p class="note">Sample cards with made-up numbers. Yours use your own.</p>
+        </div>
+      </section>
+
+      <section class="band how" id="how">
+        <div class="wrap">
+          <h2>Two minutes from file to post.</h2>
+          <div class="steps">
+            <div class="step">
+              <h3>Export</h3>
+              <p>On LinkedIn, open Analytics, choose the past 365 days and press Export. You get an <code>.xlsx</code> file instantly.</p>
+            </div>
+            <div class="step">
+              <h3>Drop</h3>
+              <p>Drop it here. Your browser reads it and works out your year: reach, best month, top post, growth, personality and badges.</p>
+            </div>
+            <div class="step">
+              <h3>Share</h3>
+              <p>Swipe through nine cards. On a phone, Share opens LinkedIn with your card attached. On a laptop, it downloads and copies the caption.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="band open">
+        <div class="wrap cols">
+          <div>
+            <h2>Built in the open, by people learning to code.</h2>
+            <p>Every part of this app is a small GitHub issue with steps, files and a checklist. Some need no code at all: writing, design, research and testing.</p>
+            <div class="ctas">
+              <a class="btn btn-cobalt" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Pick a first task</a>
+              <a class="btn btn-line" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Star on GitHub</a>
+            </div>
+          </div>
+          <div class="facts">
+            <div class="fact"><span>Where your file goes</span><b>Nowhere</b></div>
+            <div class="fact"><span>Login needed</span><b>None</b></div>
+            <div class="fact"><span>Profile scraping</span><b>Never</b></div>
+            <div class="fact"><span>Built with</span><b>HTML, CSS, JS</b></div>
+            <div class="fact"><span>Price</span><b>Free, open source</b></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="band" style="padding-block:24px">
+      <div class="wrap">
+        <span>Not affiliated with LinkedIn.</span>
+        <span><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Source</a> · <a href="tests.html">Checks</a></span>
       </div>
+    </footer>
+  </div>
 
-      <p id="upload-error" class="error" role="alert" hidden></p>
-
-      <div class="actions">
-        <a class="btn primary" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">⭐ Star on GitHub</a>
-        <a class="btn" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">🙋 Pick a task</a>
-      </div>
-    </section>
-
-    <!-- Story player: issues #6 (player) and #7 (cards) render here -->
-    <section id="story" class="screen" hidden aria-label="Your LinkedIn Wrapped story"></section>
-  </main>
-
-  <footer>
-    Not affiliated with LinkedIn. ·
-    <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Open source</a> ·
-    <a href="tests.html">Checks</a>
-  </footer>
+  <!-- Story player: issues #6 (player) and #7 (cards) render here -->
+  <section id="story" hidden aria-label="Your LinkedIn Wrapped story"></section>
 </body>
 </html>
