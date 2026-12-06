@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LinkedIn Wrapped</title>
-  <meta name="description" content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share one in a tap. The file is read on your device and never uploaded.">
+  <meta name="description"
+    content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share one in a tap. The file is read on your device and never uploaded.">
   <meta name="theme-color" content="#f7f7f5">
   <meta name="color-scheme" content="light">
 
@@ -12,19 +14,21 @@
   <meta property="og:description" content="Your LinkedIn year as story cards. No login, no server, no scraping.">
   <meta property="og:type" content="website">
 
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a66c2'/><rect x='6' y='7' width='6' height='3' rx='1.5' fill='white'/><rect x='13' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/><rect x='20' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/></svg>">
+  <link rel="icon"
+    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a66c2'/><rect x='6' y='7' width='6' height='3' rx='1.5' fill='white'/><rect x='13' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/><rect x='20' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/></svg>">
   <link rel="stylesheet" href="styles.css">
 
   <!-- Libraries (pinned versions + integrity hashes). Bump only on purpose, in its own PR,
        and recompute the hash: curl -sL URL | openssl dgst -sha384 -binary | openssl base64 -A -->
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"
-          integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT"
-          crossorigin="anonymous" defer></script>
+    integrity="sha384-EnyY0/GSHQGSxSgMwaIPzSESbqoOLSexfnSMN2AP+39Ckmn92stwABZynq1JyzdT" crossorigin="anonymous"
+    defer></script>
   <script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.13/dist/html-to-image.js"
-          integrity="sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C"
-          crossorigin="anonymous" defer></script>
+    integrity="sha384-Tha/42qsYmpYmQ07pX+nJzkKumO0BzKJxK/uzVc7xyBQxVCUgQBhQIG8L7vXK+9C" crossorigin="anonymous"
+    defer></script>
   <script type="module" src="src/main.js"></script>
 </head>
+
 <body>
   <div id="upload">
     <header class="top-nav">
@@ -44,53 +48,92 @@
         <div class="glow" aria-hidden="true"></div>
         <span class="eyebrow"><i aria-hidden="true"></i>Free · Open source · Your file never leaves your device</span>
         <h1>Your LinkedIn year, <em>wrapped.</em></h1>
-        <p class="lead">Drop the Analytics file LinkedIn already gives you. Swipe through your year as story cards, find your LinkedIn personality, and share the best one in a tap.</p>
+        <p class="lead">Drop the Analytics file LinkedIn already gives you. Swipe through your year as story cards, find
+          your LinkedIn personality, and share the best one in a tap.</p>
         <div class="ctas">
           <a class="btn btn-ink" href="#start">Get your Wrapped</a>
           <a class="btn btn-line" href="#how">How it works</a>
         </div>
 
         <div class="fan" role="list" aria-label="Sample Wrapped cards">
-          <article class="card g-night" role="listitem"><div class="card-in">
-            <header class="card-top"><span class="av" aria-hidden="true">AK</span><span class="who"><b>Aisha Khan</b><small>Wrapped 2026</small></span></header>
-            <div class="card-body"><p class="k">Impressions in 2026</p><p class="big">123,456</p><p class="s">About 4 full Wankhede Stadiums reading your posts.</p></div>
-          </div></article>
-          <article class="card g-pink" role="listitem"><div class="card-in">
-            <header class="card-top"><span class="av" aria-hidden="true">AK</span><span class="who"><b>Aisha Khan</b><small>Wrapped 2026</small></span></header>
-            <div class="card-body"><p class="k">Your loudest month</p><p class="big">March</p><p class="s">34,000 impressions in one month.</p></div>
-          </div></article>
-          <article class="card g-blush" role="listitem"><div class="card-in">
-            <header class="card-top"><span class="av" aria-hidden="true">AK</span><span class="who"><b>Aisha Khan</b><small>Wrapped 2026</small></span></header>
-            <div class="card-body"><span class="tier">Your personality</span><p class="persona-emoji" aria-hidden="true">🚀</p><p class="mid">The Rising Star</p><p class="s">Your audience grew faster than your coffee bill.</p></div>
-          </div></article>
-          <article class="card g-gold" role="listitem"><div class="card-in">
-            <header class="card-top"><span class="av" aria-hidden="true">AK</span><span class="who"><b>Aisha Khan</b><small>Wrapped 2026</small></span></header>
-            <div class="card-body"><div class="medal legendary" aria-hidden="true">🤝</div><span class="tier">🟡 Legendary badge</span><p class="k">Followers gained</p><p class="big">+12,400</p></div>
-          </div></article>
-          <article class="card g-blue" role="listitem"><div class="card-in">
-            <header class="card-top"><span class="av" aria-hidden="true">AK</span><span class="who"><b>Aisha Khan</b><small>Wrapped 2026</small></span></header>
-            <div class="card-body"><p class="k">Engagement rate</p><p class="big">3.7%</p><p class="s">4,567 likes, comments and shares.</p></div>
-          </div></article>
+          <article class="card g-night" role="listitem">
+            <div class="card-in">
+              <header class="card-top"><span class="av" aria-hidden="true">HK</span><span class="who"><b>Hassan Kazi</b><small>Wrapped 2026</small></span></header>
+              <div class="card-body">
+                <p class="k">Impressions in 2026</p>
+                <p class="big">123,456</p>
+                <p class="s">About 4 full Wankhede Stadiums reading your posts.</p>
+              </div>
+            </div>
+          </article>
+          <article class="card g-pink" role="listitem">
+            <div class="card-in">
+              <header class="card-top"><span class="av" aria-hidden="true">HK</span><span class="who"><b>Hassan Kazi</b><small>Wrapped 2026</small></span></header>
+              <div class="card-body">
+                <p class="k">Your loudest month</p>
+                <p class="big">March</p>
+                <p class="s">34,000 impressions in one month.</p>
+              </div>
+            </div>
+          </article>
+          <article class="card g-blush" role="listitem">
+            <div class="card-in">
+              <header class="card-top"><span class="av" aria-hidden="true">HK</span><span class="who"><b>Hassan Kazi</b><small>Wrapped 2026</small></span></header>
+              <div class="card-body"><span class="tier">Your personality</span>
+                <p class="persona-emoji" aria-hidden="true">🚀</p>
+                <p class="mid">The Rising Star</p>
+                <p class="s">Your audience grew faster than your coffee bill.</p>
+              </div>
+            </div>
+          </article>
+          <article class="card g-gold" role="listitem">
+            <div class="card-in">
+              <header class="card-top"><span class="av" aria-hidden="true">HK</span><span class="who"><b>Hassan Kazi</b><small>Wrapped 2026</small></span></header>
+              <div class="card-body">
+                <div class="medal legendary" aria-hidden="true">🤝</div><span class="tier">🟡 Legendary badge</span>
+                <p class="k">Followers gained</p>
+                <p class="big">+12,400</p>
+              </div>
+            </div>
+          </article>
+          <article class="card g-blue" role="listitem">
+            <div class="card-in">
+              <header class="card-top"><span class="av" aria-hidden="true">HK</span><span class="who"><b>Hassan Kazi</b><small>Wrapped 2026</small></span></header>
+              <div class="card-body">
+                <p class="k">Engagement rate</p>
+                <p class="big">3.7%</p>
+                <p class="s">4,567 likes, comments and shares.</p>
+              </div>
+            </div>
+          </article>
         </div>
-        <p class="note">Sample cards with a made-up person. Yours use your own name, photo and numbers.</p>
+        <p class="note">Sample cards with made-up numbers. Yours use your own name, photo and numbers.</p>
       </section>
 
       <section class="band start" id="start">
         <div class="drop" id="drop-zone" data-reveal>
           <div class="drop-icon" aria-hidden="true">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M7 9l5-5 5 5" />
+              <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+            </svg>
           </div>
           <h2>Drop your Analytics file</h2>
           <p>The <b>.xlsx</b> from LinkedIn → Analytics → Export (past 365 days).</p>
           <div class="row">
             <button class="btn btn-ink" type="button" id="choose-file">Choose file</button>
             <button class="btn btn-line photo-chip" type="button" id="add-photo">＋ Add your photo</button>
-            <input type="file" id="file-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+            <input type="file" id="file-input"
+              accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
             <input type="file" id="photo-input" accept="image/*" hidden>
           </div>
           <p id="upload-error" class="error" role="alert" hidden></p>
           <div class="safe">
-            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="7" width="11" height="7.5" rx="2" fill="currentColor"/><path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="2.5" y="7" width="11" height="7.5" rx="2" fill="currentColor" />
+              <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
             <span>Read on your device. Never uploaded, no login, no tracking.</span>
           </div>
           <br><a class="soon" href="#how">Don't have the file? Here's how to get it</a>
@@ -104,9 +147,21 @@
             <p>No login and no LinkedIn password. Just the file LinkedIn already lets you download.</p>
           </div>
           <div class="steps">
-            <div class="step"><span class="n">01</span><h3>Export</h3><p>On LinkedIn, open Analytics, choose the past 365 days and press Export. You get an <code>.xlsx</code> file instantly.</p></div>
-            <div class="step"><span class="n">02</span><h3>Drop</h3><p>Drop it here. Your browser works out your year: reach, best month, top post, growth, personality and badges.</p></div>
-            <div class="step"><span class="n">03</span><h3>Share</h3><p>Swipe through your cards. On a phone, Share opens LinkedIn with your card attached. On a laptop, it downloads and copies the caption.</p></div>
+            <div class="step"><span class="n">01</span>
+              <h3>Export</h3>
+              <p>On LinkedIn, open Analytics, choose the past 365 days and press Export. You get an <code>.xlsx</code>
+                file instantly.</p>
+            </div>
+            <div class="step"><span class="n">02</span>
+              <h3>Drop</h3>
+              <p>Drop it here. Your browser works out your year: reach, best month, top post, growth, personality and
+                badges.</p>
+            </div>
+            <div class="step"><span class="n">03</span>
+              <h3>Share</h3>
+              <p>Swipe through your cards. On a phone, Share opens LinkedIn with your card attached. On a laptop, it
+                downloads and copies the caption.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -121,26 +176,41 @@
             <div>
               <span class="tag tag-now">Live now</span>
               <ul class="feats">
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3"><span>Drop your file to start</span><b>#3</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/6"><span>Swipe through your story</span><b>#6</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/7"><span>Cards about your year</span><b>#7</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/8"><span>Your LinkedIn personality</span><b>#8</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/9"><span>Badges from Common to Legendary</span><b>#9</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/10"><span>Save any card as an image</span><b>#10</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/11"><span>One-tap share to LinkedIn</span><b>#11</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/12"><span>A caption written for you</span><b>#12</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3"><span>Drop your file to
+                      start</span><b>#3</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/6"><span>Swipe through your
+                      story</span><b>#6</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/7"><span>Cards about your
+                      year</span><b>#7</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/8"><span>Your LinkedIn
+                      personality</span><b>#8</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/9"><span>Badges from Common to
+                      Legendary</span><b>#9</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/10"><span>Save any card as an
+                      image</span><b>#10</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/11"><span>One-tap share to
+                      LinkedIn</span><b>#11</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/12"><span>A caption written for
+                      you</span><b>#12</b></a></li>
               </ul>
             </div>
             <div>
               <span class="tag tag-next">Coming next</span>
               <ul class="feats">
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/17"><span>Step-by-step export guide</span><b>#17</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/19"><span>Fun comparisons for big numbers</span><b>#19</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/33"><span>Live count of people wrapped</span><b>#33</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/34"><span>"Only 12% are Viral Villains"</span><b>#34</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/35"><span>Share a link with your card as preview</span><b>#35</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/38"><span>AI-written captions</span><b>#38</b></a></li>
-                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/16"><span>Connections cards from your full data</span><b>#16</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/17"><span>Step-by-step export
+                      guide</span><b>#17</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/19"><span>Fun comparisons for big
+                      numbers</span><b>#19</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/33"><span>Live count of people
+                      wrapped</span><b>#33</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/34"><span>"Only 12% are Viral
+                      Villains"</span><b>#34</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/35"><span>Share a link with your
+                      card as preview</span><b>#35</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/38"><span>AI-written
+                      captions</span><b>#38</b></a></li>
+                <li><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/16"><span>Connections cards from
+                      your full data</span><b>#16</b></a></li>
               </ul>
             </div>
           </div>
@@ -151,9 +221,12 @@
         <div class="wrap cols" data-reveal>
           <div>
             <h2>Made by people learning to code.</h2>
-            <p>Every part of this app is a small GitHub issue with steps, files and a checklist. Some need no code at all: writing, design, research and testing.</p>
+            <p>Every part of this app is a small GitHub issue with steps, files and a checklist. Some need no code at
+              all: writing, design, research and testing.</p>
             <div class="ctas">
-              <a class="btn btn-blue" href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Pick a first task</a>
+              <a class="btn btn-blue"
+                href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22">Pick
+                a first task</a>
               <a class="btn btn-line" href="contributors.html">Meet the contributors</a>
             </div>
           </div>
@@ -171,7 +244,8 @@
     <footer class="band" style="padding-block:24px">
       <div class="wrap">
         <span>Not affiliated with LinkedIn.</span>
-        <span><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Source</a> · <a href="contributors.html">Contributors</a> · <a href="tests.html">Checks</a></span>
+        <span><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Source</a> · <a
+            href="contributors.html">Contributors</a> · <a href="tests.html">Checks</a></span>
       </div>
     </footer>
   </div>
@@ -179,4 +253,5 @@
   <!-- Story player (#6) shows the cards (#7) here -->
   <section id="story" hidden aria-roledescription="story" aria-live="polite"></section>
 </body>
+
 </html>
