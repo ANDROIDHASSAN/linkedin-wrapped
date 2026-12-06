@@ -142,7 +142,7 @@ export function getCaption(stats, personality)   // → "Turns out I'm The Risin
 
 // src/cards.js
 export function buildCards(stats, personality, badges)  // → HTMLElement[]
-export function startPlayer(container, cards)
+export function startPlayer(container, cards, onClose)  // onClose: ✕ button or Esc
 
 // src/share.js
 export async function cardToPng(cardElement)     // → Blob (image/png, 1080×1350)

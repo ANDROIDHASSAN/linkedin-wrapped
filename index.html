@@ -48,13 +48,13 @@
               <p class="lead">Drop the Analytics file LinkedIn already gives you. Get nine cards about your year, your LinkedIn personality and the badges you earned. Share one in a tap.</p>
             </div>
 
-            <!-- Issue #3 turns this panel into the real drop zone -->
-            <div class="drop" id="drop-zone" aria-live="polite">
+            <div class="drop" id="drop-zone">
               <h2>Drop your Analytics file</h2>
               <p>The <b>.xlsx</b> from LinkedIn → Analytics → Export.</p>
               <div class="row">
-                <span class="btn btn-ink" role="button" aria-disabled="true">Choose file</span>
-                <span class="soon">Upload opens soon. <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues/3">Help build it</a></span>
+                <button class="btn btn-ink" type="button" id="choose-file">Choose file</button>
+                <input type="file" id="file-input" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+                <a class="soon" href="#how">Don't have the file? How to get it</a>
               </div>
               <p id="upload-error" class="error" role="alert" hidden></p>
               <div class="safe">
@@ -185,7 +185,7 @@
     </footer>
   </div>
 
-  <!-- Story player: issues #6 (player) and #7 (cards) render here -->
-  <section id="story" hidden aria-label="Your LinkedIn Wrapped story"></section>
+  <!-- Story player (#6) shows the cards (#7) here -->
+  <section id="story" hidden aria-roledescription="story" aria-live="polite"></section>
 </body>
 </html>
