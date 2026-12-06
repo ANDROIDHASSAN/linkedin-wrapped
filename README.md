@@ -5,7 +5,7 @@
 
 <!-- ⌨️ Typing text -->
 <div align="center">
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=A78BFA&center=true&vCenter=true&width=780&lines=%F0%9F%8E%81%20Your%20LinkedIn%20year%2C%20as%20story%20cards;%F0%9F%94%92%20No%20login.%20No%20server.%20No%20scraping.;%F0%9F%9A%80%20One%20tap%20to%20post%20it%20back%20to%20LinkedIn;%F0%9F%A7%91%E2%80%8D%F0%9F%92%BB%20Built%20by%20beginners%2C%20one%20issue%20at%20a%20time" alt="Your LinkedIn year as story cards. No login, no server, no scraping. One tap to post it back to LinkedIn. Built by beginners, one issue at a time."/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=A78BFA&center=true&vCenter=true&width=780&lines=%F0%9F%8E%81%20Your%20LinkedIn%20year%2C%20as%20story%20cards;%F0%9F%94%92%20Your%20file%20never%20leaves%20your%20browser.;%F0%9F%9A%80%20One%20tap%20to%20post%20it%20back%20to%20LinkedIn;%F0%9F%A7%91%E2%80%8D%F0%9F%92%BB%20Built%20by%20beginners%2C%20one%20issue%20at%20a%20time" alt="Your LinkedIn year as story cards. Your file never leaves your browser. One tap to post it back to LinkedIn. Built by beginners, one issue at a time."/>
 </div>
 
 <!-- 🔗 Badges -->
@@ -33,7 +33,7 @@ your <b>LinkedIn personality</b>, badges) → post your favourite card to Linked
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Locked.png" width="56" alt=""/>
 <h3>Private by design</h3>
-<p align="left">Your file is read by JavaScript <b>inside your browser</b>. There is no server to send it to. No login, no tracking.</p>
+<p align="left">Your file is read by JavaScript <b>inside your browser</b>. There is no server to send it to. Sign in with Google, no tracking.</p>
 </td>
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Video%20Game.png" width="56" alt=""/>

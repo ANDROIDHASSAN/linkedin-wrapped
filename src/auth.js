@@ -1,6 +1,7 @@
-// Optional "Sign in with Google" through Clerk (#54). Making your Wrapped never needs it.
-// Clerk's script loads only after "Sign in" is pressed (or on a later visit if you signed in before),
-// so people who never sign in load nothing from Clerk. Your LinkedIn file still never leaves the browser.
+// "Sign in with Google" through Clerk (#54). Signing in unlocks the upload box.
+// Clerk's script loads only after "Sign in" is pressed (or on a later visit if you signed in before).
+// Your LinkedIn file still never leaves the browser: sign-in only tells Clerk who you are.
+// ponytail: the lock is in the browser only (there is no server yet); the v2 Worker checks tokens for real.
 
 // Public by design: a publishable key is meant to sit in frontend code. The secret key never goes here.
 const PUBLISHABLE_KEY = "pk_test_c2Vuc2libGUtdnVsdHVyZS05NzA2LmNsZXJrLmFjY291bnRzLmRldiQ";
@@ -31,11 +32,17 @@ function loadClerk(onChange) {
   return ready;
 }
 
-// button: "Sign in with Google". slot: where Clerk's account menu goes. onUser: called with {name, photoUrl} or null.
-export function initAuth({ button, slot, onUser }) {
+export const isSignedIn = () => document.documentElement.classList.contains("signed-in");
+
+let signIn = () => {};
+export const openSignIn = () => signIn();
+
+// buttons: every "Sign in" button. slot: where Clerk's account menu goes. onUser: called with {name, photoUrl} or null.
+// <html> gets class "signed-in", so CSS shows the right parts (.needs-in / .needs-out).
+export function initAuth({ buttons, slot, onUser }) {
   const render = (clerk) => {
     const user = clerk.user;
-    button.hidden = Boolean(user);
+    document.documentElement.classList.toggle("signed-in", Boolean(user));
     if (user) {
       localStorage.setItem(FLAG, "1");
       if (!slot.childElementCount) clerk.mountUserButton(slot);
@@ -47,17 +54,18 @@ export function initAuth({ button, slot, onUser }) {
     }
   };
 
-  button.addEventListener("click", async () => {
-    button.disabled = true;
+  signIn = async (button) => {
+    if (button) button.disabled = true;
     try {
       const clerk = await loadClerk(render);
       if (!clerk.user) clerk.openSignIn();
     } catch (err) {
       console.error(err);
-      button.textContent = "Sign-in unavailable, try again";
+      if (button) button.textContent = "Sign-in unavailable, try again";
     } finally {
-      button.disabled = false;
+      if (button) button.disabled = false;
     }
-  });
+  };
+  for (const button of buttons) button.addEventListener("click", () => signIn(button));
   if (localStorage.getItem(FLAG)) loadClerk(render).catch(console.error);
 }

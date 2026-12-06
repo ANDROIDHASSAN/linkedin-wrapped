@@ -8,7 +8,7 @@ import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard } from "./share.js";
-import { initAuth } from "./auth.js";
+import { initAuth, isSignedIn, openSignIn } from "./auth.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -115,6 +115,7 @@ dropZone.addEventListener("dragleave", () => dropZone.classList.remove("over"));
 dropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   dropZone.classList.remove("over");
+  if (!isSignedIn()) return openSignIn(); // Google sign-in comes first
   if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
 });
 
@@ -165,7 +166,7 @@ if (guide) {
 
 // Optional Google sign-in: fills the name and photo on the cards.
 initAuth({
-  button: document.getElementById("sign-in"),
+  buttons: document.querySelectorAll("[data-sign-in]"),
   slot: document.getElementById("user-slot"),
   onUser: async (user) => {
     google.name = user?.name || null;
