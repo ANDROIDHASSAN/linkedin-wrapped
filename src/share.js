@@ -133,13 +133,16 @@ export async function shareCard(makePngs, caption, makeLink = async () => null, 
   const phone = matchMedia("(pointer: coarse)").matches; // desktop share sheets (macOS) have no LinkedIn
   const blobs = [].concat(await makePngs());
   const files = blobs.map((b, k) => new File([b], `my-linkedin-wrapped-${k + 1}.png`, { type: "image/png" }));
-  if (phone && navigator.canShare?.({ files })) {
+  // Chrome refuses a share of more than 10 files with the same NotAllowedError as an expired tap
+  // (navigator_share.cc kMaxSharedFileCount), and canShare() doesn't check it. 12+ cards → keep the first 10.
+  const phoneFiles = files.slice(0, 10);
+  if (phone && navigator.canShare?.({ files: phoneFiles })) {
     // Share sheet first, upload in the background: waiting for the upload outlived the tap, so the
     // sheet was refused and a second tap was needed. The cards ride in the post itself, so the caption keeps SITE.
     const linking = makeLink(blobs);
     const composer = COMPOSER_URL + encodeURIComponent(caption), text = caption;
     try {
-      await navigator.share({ files, text }); // some apps drop the text: the caption is on the clipboard too
+      await navigator.share({ files: phoneFiles, text }); // some apps drop the text: the caption is on the clipboard too
       await linking;
       return { result: "shared", composer, text };
     } catch (err) {

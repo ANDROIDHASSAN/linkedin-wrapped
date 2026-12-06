@@ -98,7 +98,10 @@ function addShareButton(cards, caption, meta) {
     }
     return out;
   })());
-  setTimeout(() => makePngs().catch(() => { pngs = null; }), 1500); // after the first card's entrance
+  // Phone: the share sheet only opens if the images are ready when the tap lands, so the button waits for them.
+  if (matchMedia("(pointer: coarse)").matches) Object.assign(button, { disabled: true, textContent: "Getting your cards ready…" });
+  const ready = () => { if (!clicked) Object.assign(button, { disabled: false, textContent: SHARE_LABEL }); };
+  setTimeout(() => makePngs().catch(() => { pngs = null; }).finally(ready), 1500); // after the first card's entrance
   let share = null; // { url, page } or { id, url, deleteToken }: one link per story, however many taps
   const makeLink = async (blobs) => {
     button.textContent = "Making your link…";
@@ -142,7 +145,7 @@ function addShareButton(cards, caption, meta) {
       tip.replaceChildren({
         linked: tab ? `LinkedIn is open with your post ✅ ${addPic}Then hit Post. ` : "Your post is ready ✅ ",
         downloaded: `${cards.length} images downloaded and caption copied ✅ `,
-        shared: "Shared ✅ ",
+        shared: "Shared ✅ Your caption is copied too: if LinkedIn's post box is empty, long-press it and Paste. ",
         retry: "Your images are ready ✅ Tap the button once more to open LinkedIn.",
       }[result] ?? "");
       if (desk && !tab) {
