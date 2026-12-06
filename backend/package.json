@@ -1,0 +1,12 @@
+{
+  "name": "linkedin-wrapped-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env dev",
+    "deploy": "wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "wrangler": "^4.157.0"
+  }
+}

@@ -1,0 +1,79 @@
+name = "linkedin-wrapped-api-local"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[env.dev]
+name = "linkedin-wrapped-api-dev"
+
+[env.dev.vars]
+ALLOWED_ORIGINS = "http://localhost:8000,https://linkedin-wrapped-nine.vercel.app"
+
+[[env.dev.ratelimits]]
+name = "EVENT_RATE_LIMITER"
+namespace_id = "1101"
+
+[env.dev.ratelimits.simple]
+limit = 10
+period = 60
+
+[[env.dev.ratelimits]]
+name = "SHARE_RATE_LIMITER"
+namespace_id = "1102"
+
+[env.dev.ratelimits.simple]
+limit = 5
+period = 60
+
+[[env.dev.ratelimits]]
+name = "PERCENTILE_RATE_LIMITER"
+namespace_id = "1103"
+
+[env.dev.ratelimits.simple]
+limit = 3
+period = 60
+
+[[env.dev.ratelimits]]
+name = "CAPTION_RATE_LIMITER"
+namespace_id = "1104"
+
+[env.dev.ratelimits.simple]
+limit = 5
+period = 60
+
+[env.production]
+name = "linkedin-wrapped-api"
+
+[env.production.vars]
+ALLOWED_ORIGINS = "https://linkedin-wrapped-nine.vercel.app"
+
+[[env.production.ratelimits]]
+name = "EVENT_RATE_LIMITER"
+namespace_id = "1201"
+
+[env.production.ratelimits.simple]
+limit = 10
+period = 60
+
+[[env.production.ratelimits]]
+name = "SHARE_RATE_LIMITER"
+namespace_id = "1202"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60
+
+[[env.production.ratelimits]]
+name = "PERCENTILE_RATE_LIMITER"
+namespace_id = "1203"
+
+[env.production.ratelimits.simple]
+limit = 3
+period = 60
+
+[[env.production.ratelimits]]
+name = "CAPTION_RATE_LIMITER"
+namespace_id = "1204"
+
+[env.production.ratelimits.simple]
+limit = 5
+period = 60
