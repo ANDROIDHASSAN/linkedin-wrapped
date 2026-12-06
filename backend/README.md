@@ -1,6 +1,6 @@
 # Backend
 
-Optional Cloudflare Worker API for the Wrapped counter, aggregate percentile ranges, and expiring share links. The analytics export and raw calculated statistics stay in the browser. Frontend requests are disabled while the `linkedin-wrapped-api` meta value in the site HTML is blank.
+Optional Cloudflare Worker API for the Wrapped counter, aggregate percentile ranges, AI captions, and expiring share links. The analytics export and raw calculated statistics stay in the browser. Frontend requests are disabled while the `linkedin-wrapped-api` meta value in the site HTML is blank.
 
 ## Requirements
 
@@ -55,11 +55,26 @@ npm run deploy
 
 Add the resulting exact Worker origin to the site `connect-src` CSP in `../index.html` and the CORS `ALLOWED_ORIGINS` value in `wrangler.toml`, then set the `linkedin-wrapped-api` meta value to that HTTPS origin. Those values are account-specific and are intentionally not guessed or checked in. Do not enable frontend requests before both allowlists match.
 
+## AI provider and secrets
+
+The default provider is Groq with model `openai/gpt-oss-20b`. The provider and model are Worker variables, so switching providers does not require frontend changes. To use OpenRouter, change `AI_PROVIDER` to `openrouter`, `AI_MODEL` to `openrouter/free` (or another compatible model ID), and set `AI_DAILY_LIMIT` to `50` to stay within its currently documented free-model daily limit; then configure its key. OpenRouter's free catalog and limits can change. Groq publishes per-token prices for supported models, so check the selected account/model terms before enabling it. See [Groq model availability and rates](https://console.groq.com/docs/models), [Groq data retention](https://console.groq.com/docs/your-data), [OpenRouter free models and limits](https://openrouter.ai/collections/free-models/), and [OpenRouter privacy](https://openrouter.ai/privacy).
+
+Never put either key in the site, source code, or `wrangler.toml`. For local development, put only the selected key in the ignored `backend/.dev.vars`, for example `GROQ_API_KEY=...` or `OPENROUTER_API_KEY=...`. For production, set the matching Cloudflare Worker secret:
+
+```sh
+npx wrangler secret put GROQ_API_KEY --env production
+# or
+npx wrangler secret put OPENROUTER_API_KEY --env production
+```
+
+`AI_DAILY_LIMIT` defaults to 100 caption attempts per UTC day and is configurable per Worker environment. D1 reserves each call atomically before contacting the provider; failed attempts also consume the cap. The route also has a per-IP rate limit. The endpoint sends only validated numeric measures and personality ID, does not log request bodies, and rejects generated output with digits, over 300 characters, or more than two hashtags. The frontend keeps the template caption ready if the Worker or provider fails.
+
 ## Routes and privacy
 
 - `POST /api/events/wrapped` increments the total and personality aggregates.
 - `GET /api/stats` returns the public aggregate counter.
 - `POST` and `GET /api/percentiles` accept coarse bucket IDs and return ranges only after 1,000 submissions for that year.
+- `POST /api/caption` validates numeric stats and a known personality, enforces the daily D1 call budget, and returns a short generated caption.
 - `POST /api/share` accepts one PNG up to 1 MB, a personality ID, and year. `GET /c/:id` serves preview metadata and `GET /c/:id/image.png` serves the card. `DELETE /api/share/:id` requires the one-time `X-Delete-Token`.
 - `GET /api/health` checks Worker availability.
 

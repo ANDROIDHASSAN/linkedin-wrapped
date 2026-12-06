@@ -8,6 +8,9 @@ name = "linkedin-wrapped-api-dev"
 [env.dev.vars]
 ALLOWED_ORIGINS = "http://localhost:8000,https://linkedin-wrapped-nine.vercel.app"
 APP_ORIGIN = "https://linkedin-wrapped-nine.vercel.app"
+AI_PROVIDER = "groq"
+AI_MODEL = "openai/gpt-oss-20b"
+AI_DAILY_LIMIT = "100"
 
 [[env.dev.d1_databases]]
 binding = "DB"
@@ -59,6 +62,9 @@ name = "linkedin-wrapped-api"
 [env.production.vars]
 ALLOWED_ORIGINS = "https://linkedin-wrapped-nine.vercel.app"
 APP_ORIGIN = "https://linkedin-wrapped-nine.vercel.app"
+AI_PROVIDER = "groq"
+AI_MODEL = "openai/gpt-oss-20b"
+AI_DAILY_LIMIT = "100"
 
 [[env.production.d1_databases]]
 binding = "DB"

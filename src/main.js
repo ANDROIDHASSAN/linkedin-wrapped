@@ -65,10 +65,11 @@ export async function handleFile(file) {
       photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
     });
     currentPlayer = startPlayer(storyScreen, cards, closeStory);
-    addShareButton(cards, getCaption(stats, personality));
+    const captionControls = addShareButton(cards, getCaption(stats, personality));
     if (apiEnabled) {
       addShareLinkButton(stats, personality);
       addPercentileOptIn(stats, cards);
+      addAiCaptionButton(stats, personality, captionControls);
       recordWrappedEvent(stats.year, personality);
     }
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
@@ -208,9 +209,50 @@ function showPercentileRanges(cards, result, submittedBuckets) {
   return shown;
 }
 
+function addAiCaptionButton(stats, personality, captionControls) {
+  const button = Object.assign(document.createElement("button"), {
+    type: "button", className: "btn btn-line story-share", textContent: "✨ Write my caption with AI",
+  });
+  const status = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
+  status.setAttribute("role", "status");
+  const payloadStats = {
+    year: stats.year,
+    impressions: stats.impressions,
+    engagements: stats.engagements,
+    engagementRate: stats.engagementRate,
+    activeDays: stats.activeDays,
+  };
+  if (stats.followers?.gained != null) payloadStats.followers = { gained: stats.followers.gained };
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.hidden = true;
+    try {
+      const response = await apiRequest("/api/caption", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ stats: payloadStats, personality: personality.id }),
+      });
+      if (!response?.ok) throw new Error("AI caption unavailable");
+      const result = await response.json();
+      if (typeof result.caption !== "string" || result.caption.length > 300) throw new Error("Invalid caption");
+      captionControls.setCaption(result.caption);
+      status.textContent = `AI caption ready: ${result.caption}`;
+    } catch {
+      captionControls.setCaption(captionControls.fallback);
+      status.textContent = "AI caption unavailable. Your template caption is ready to share.";
+    } finally {
+      status.hidden = false;
+      button.disabled = false;
+    }
+  });
+  storyScreen.append(button, status);
+}
+
 // Share (#10, #11): every card becomes a PNG, and all of them go into one LinkedIn post.
 const SHARE_LABEL = "Share all cards on LinkedIn";
 function addShareButton(cards, caption) {
+  let activeCaption = caption;
   const button = Object.assign(document.createElement("button"), { type: "button", className: "btn btn-blue story-share", textContent: SHARE_LABEL });
   const tip = Object.assign(document.createElement("p"), { className: "story-tip", hidden: true });
   tip.setAttribute("role", "status");
@@ -228,7 +270,7 @@ function addShareButton(cards, caption) {
     button.disabled = true;
     tip.hidden = true;
     try {
-      const result = await shareCard(makePngs, caption);
+      const result = await shareCard(makePngs, activeCaption);
       const done = `${cards.length} images downloaded and caption copied ✅`;
       tip.replaceChildren({
         downloaded: `${done} In LinkedIn, drag the images into the post and hit Post.`,
@@ -238,7 +280,7 @@ function addShareButton(cards, caption) {
       }[result] ?? "");
       if (result === "blocked") {
         tip.append(Object.assign(document.createElement("a"), {
-          href: COMPOSER_URL + encodeURIComponent(caption), target: "_blank", rel: "noopener",
+          href: COMPOSER_URL + encodeURIComponent(activeCaption), target: "_blank", rel: "noopener",
           textContent: "Open LinkedIn and drag them into the post →",
         }));
       }
@@ -254,6 +296,7 @@ function addShareButton(cards, caption) {
     }
   });
   storyScreen.append(button, tip);
+  return { fallback: caption, setCaption: (value) => { activeCaption = value; } };
 }
 
 function closeStory() {
