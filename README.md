@@ -1,11 +1,11 @@
 <!-- 🎁 Header -->
 <div align="center">
-<img src="assets/hero.svg" width="100%" alt="LinkedIn Wrapped: drop your analytics file, swipe your story, post it in one tap. Your data never leaves your browser."/>
+<img src="assets/hero.svg" width="100%" alt="LinkedIn Wrapped: upload your Analytics export, swipe your story, and share it. The export stays in your browser."/>
 </div>
 
 <!-- ⌨️ Typing text -->
 <div align="center">
-<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=A78BFA&center=true&vCenter=true&width=780&lines=%F0%9F%8E%81%20Your%20LinkedIn%20year%2C%20as%20story%20cards;%F0%9F%94%92%20No%20login.%20No%20server.%20No%20scraping.;%F0%9F%9A%80%20One%20tap%20to%20post%20it%20back%20to%20LinkedIn;%F0%9F%A7%91%E2%80%8D%F0%9F%92%BB%20Built%20by%20beginners%2C%20one%20issue%20at%20a%20time" alt="Your LinkedIn year as story cards. No login, no server, no scraping. One tap to post it back to LinkedIn. Built by beginners, one issue at a time."/>
+<img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=21&pause=1200&color=A78BFA&center=true&vCenter=true&width=780&lines=%F0%9F%8E%81%20Your%20LinkedIn%20year%2C%20as%20story%20cards;%F0%9F%94%92%20Optional%20basic-profile%20authorization.%20No%20scraping.;%F0%9F%9A%80%20One%20tap%20to%20post%20it%20back%20to%20LinkedIn;%F0%9F%A7%91%E2%80%8D%F0%9F%92%BB%20Built%20by%20beginners%2C%20one%20issue%20at%20a%20time" alt="Your LinkedIn year as story cards. Optional basic-profile authorization, no scraping. One tap to post it back to LinkedIn. Built by beginners, one issue at a time."/>
 </div>
 
 <!-- 🔗 Badges -->
@@ -15,15 +15,15 @@
 <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/issues"><img src="https://img.shields.io/github/issues/ANDROIDHASSAN/linkedin-wrapped?style=for-the-badge&color=8957E5" alt="Open issues"/></a>
 <a href="docs/ARCHITECTURE.md"><img src="https://img.shields.io/badge/Architecture-read%20me-0A66C2?style=for-the-badge" alt="Architecture"/></a>
 <img src="https://img.shields.io/badge/Vanilla%20JS-no%20build-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black" alt="Vanilla JS, no build step"/>
-<img src="https://img.shields.io/badge/Privacy-100%25%20in%20browser-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="100% in browser"/>
+<img src="https://img.shields.io/badge/Privacy-Analytics%20stay%20local-111827?style=for-the-badge&logo=letsencrypt&logoColor=white" alt="Analytics stay local"/>
 </p>
 
 <h2 align="center"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Wrapped%20Gift.png" width="34" alt=""/> What is this?</h2>
 
 <p align="center">
 Spotify Wrapped, but for your LinkedIn year.<br>
-Drop your LinkedIn Analytics file → swipe through <b>9 story cards</b> (impressions, top post, follower growth,<br>
-your <b>LinkedIn personality</b>, badges) → post your favourite card to LinkedIn in one tap.
+Optionally authorize LinkedIn to provide your basic profile name, then upload your Analytics export → swipe through
+<b>story cards</b> (impressions, top post, follower growth, your <b>LinkedIn personality</b>, badges) → share a card.
 </p>
 
 <img src="assets/flow.svg" width="100%" alt="Four steps: 1. Export your analytics file. 2. Drop it on the page; it is read in your browser only. 3. Swipe 9 story cards and badges. 4. Share to your LinkedIn feed in one tap."/>
@@ -33,7 +33,7 @@ your <b>LinkedIn personality</b>, badges) → post your favourite card to Linked
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Locked.png" width="56" alt=""/>
 <h3>Private by design</h3>
-<p align="left">Your file is read by JavaScript <b>inside your browser</b>. There is no server to send it to. No login, no tracking.</p>
+<p align="left">Your Analytics export is read by JavaScript <b>inside your browser</b> and is never uploaded. Optional LinkedIn authorization uses a Worker to request only your basic profile name; tokens are not stored. No scraping or tracking.</p>
 </td>
 <td width="33%" valign="top" align="center">
 <img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Activities/Video%20Game.png" width="56" alt=""/>
@@ -55,7 +55,7 @@ your <b>LinkedIn personality</b>, badges) → post your favourite card to Linked
 <h2 align="center"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Light%20Bulb.png" width="34" alt=""/> Why build this?</h2>
 
 - LinkedIn's own *Year in Review* shows days active and new connections, **not your posts, impressions or growth**.
-- Other tools are either **dashboards** (charts, not stories) or ask you to **log in / paste your profile link** (scraping).
+- Other tools are either **dashboards** (charts, not stories) or fetch profile pages from a link (scraping).
 - Wrapped-style recaps get shared every December. **The shareable card is the whole product.**
 
 <h2 align="center"><img src="https://raw.githubusercontent.com/Tarikul-Islam-Anik/Animated-Fluent-Emojis/master/Emojis/Objects/Triangular%20Ruler.png" width="34" alt=""/> How it works</h2>
@@ -66,7 +66,7 @@ flowchart LR
     LI --> U
     U -->|drop file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in your browser"]
+    subgraph APP ["🌐 Browser · parses and analyzes the export locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -154,10 +154,20 @@ Cards are **1080 × 1350** (4:5), the size that fills the LinkedIn feed on a pho
 
 | ❌ Not doing | Why |
 |:--|:--|
-| "Paste your profile link" | Needs scraping. Breaks LinkedIn's terms, costs money per user, breaks without warning |
-| "Sign in with LinkedIn" | Only gives name, photo and email. No post data |
-| A backend in v1 | Nothing to host, pay for, or leak. v2 adds a small **optional** serverless one that never sees your file |
+| Fetching a profile from its URL | Scraping is unreliable and may violate LinkedIn's terms |
+| Using profile sign-in as analytics | Basic OpenID Connect provides identity claims, not post or audience analytics |
+| Sending the Analytics export to a backend | The export stays in the browser; an optional Worker handles only the profile authorization flow |
 | "You're in the top 5%" | We can't see other users' data. A made-up percentile is a lie |
+
+### Optional LinkedIn profile connection
+
+The optional connection requests only the OpenID Connect `openid profile` scopes. LinkedIn redirects through the Cloudflare Worker, which exchanges the authorization code server-side and returns only the account name to the browser. The access token is not returned to the page or persisted. This does **not** retrieve posts, impressions, followers, or analytics; upload the `.xlsx` export for those cards. The profile URL field is validated locally and is never fetched or sent to the Worker. The app does not verify that the URL or export belongs to the account you authorize.
+
+To enable the button on a deployment:
+
+1. Register the Worker callback URL (`https://<worker-host>/oauth/callback`) as the authorized redirect URL in your LinkedIn app, with the OpenID Connect sign-in product enabled.
+2. Set `APP_ORIGIN` and `LINKEDIN_REDIRECT_URI` in the Worker environment. Store `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` as Worker secrets; never put the secret in the static site.
+3. Set the `linkedin-oauth-worker` meta tag in `index.html` to the HTTPS Worker origin. Leave it empty to keep the optional connection disabled.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ANDROIDHASSAN/ANDROIDHASSAN/main/assets/divider-dark.svg">
@@ -226,10 +236,10 @@ New to Git or pull requests? Start with <a href="CONTRIBUTING.md"><b>CONTRIBUTIN
 
 All of these are open to start **today**. Filter by the [`no-code`](../../issues?q=is%3Aissue+is%3Aopen+label%3Ano-code) label.
 
-**☁️ v2: backend tasks** (Cloudflare Workers, JavaScript, serverless)
+**☁️ Additional backend tasks** (Cloudflare Workers, JavaScript, serverless)
 
-v2 adds a live counter, shareable links with a card preview, honest "top X%" stats and AI captions.
-**Your LinkedIn file still never leaves your browser**: the backend only gets tiny, opt-in bits of data.
+The optional Worker currently supports basic-profile authorization only. Future tasks add a live counter, shareable links with a card preview, honest "top X%" stats and AI captions.
+**Your LinkedIn file still never leaves your browser**: future backend features must receive only the documented opt-in data.
 Design, API and database: [`docs/ARCHITECTURE.md` → section 11](docs/ARCHITECTURE.md#11-v2-the-backend-optional-extras).
 
 | # | Task | Level | Wait for |

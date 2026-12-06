@@ -7,12 +7,13 @@
 
 ## 1. The whole app in one sentence
 
-> The user drops one Excel file → JavaScript in their browser reads it → turns it into numbers →
-> turns the numbers into fun cards → the user shares a card on LinkedIn.
+> The user optionally authorizes a basic profile name, then drops one Excel file → JavaScript in their
+> browser turns it into numbers and story cards → the user shares a card on LinkedIn.
 
-There is **no server**. The website is just files (`.html`, `.css`, `.js`) that the browser downloads.
-All the work happens on the user's own computer or phone. That is why we can promise:
-**"your data never leaves your browser."**
+The main website is static (`.html`, `.css`, `.js`). Analytics parsing and calculations happen on the
+user's device; the `.xlsx` file and its rows are never uploaded. An optional Cloudflare Worker handles
+LinkedIn OpenID Connect authorization for a basic profile name. The Worker does not store the access
+token and does not receive the Analytics export.
 
 ---
 
@@ -24,7 +25,7 @@ flowchart LR
     LI -->|2. file on disk| U
     U -->|3. drops file| APP
 
-    subgraph APP ["🌐 Our website · runs 100% in the browser"]
+    subgraph APP ["🌐 Browser · parses and analyzes the export locally"]
         direction LR
         P[parse.js<br/>read Excel] --> S[stats.js<br/>count numbers]
         S --> G[persona.js<br/>personality + badges]
@@ -33,14 +34,17 @@ flowchart LR
     end
 
     SH -->|4. posts image| FEED[(LinkedIn feed)]
+    U -. optional OIDC .-> W[Cloudflare Worker]
+    W -. name only .-> APP
 ```
 
 **What lives where**
 
 | Thing | Where it runs | Why |
 |---|---|---|
-| Our HTML/CSS/JS files | GitHub Pages (static hosting, free) | No server code means nothing to hack, nothing to pay for |
+| Our HTML/CSS/JS files | Static hosting | The app has no frontend build step |
 | The user's Excel file | Only in the user's browser memory | Privacy: we never receive it |
+| LinkedIn authorization code and access token | Optional Cloudflare Worker, transiently | The Worker calls LinkedIn userinfo and returns only the profile name |
 | SheetJS, html-to-image | Loaded from a CDN | Ready-made libraries so we don't write an Excel reader |
 
 ---
@@ -56,7 +60,17 @@ sequenceDiagram
     participant Persona as persona.js
     participant Cards as cards.js
     participant Share as share.js
+    participant Worker as Optional OAuth Worker
+    participant LinkedIn as LinkedIn OIDC
 
+    opt user chooses basic profile connection
+        User->>Page: optionally enters profile URL (local validation only)
+        User->>Worker: opens /oauth/start in a popup
+        Worker->>LinkedIn: requests openid profile authorization
+        LinkedIn->>Worker: redirects with authorization code
+        Worker->>LinkedIn: exchanges code and requests userinfo
+        Worker-->>Page: postMessage with profile name only
+    end
     User->>Page: drops analytics.xlsx
     Page->>Parse: parseExport(file)
     Parse-->>Page: raw rows per sheet
@@ -141,7 +155,7 @@ export function getBadges(stats)                 // → [ { id, label, value, ra
 export function getCaption(stats, personality)   // → "Turns out I'm The Rising Star 🚀 ..."
 
 // src/cards.js
-export function buildCards(stats, personality, badges)  // → HTMLElement[]
+export function buildCards(stats, personality, badges, who = {})  // → HTMLElement[]
 export function startPlayer(container, cards, onClose)  // onClose: ✕ button or Esc → { current() }: the card on screen
 
 // src/share.js
@@ -261,9 +275,9 @@ parser exists, using `SAMPLE_STATS` above.
 
 | Decision | Why | Not doing instead |
 |---|---|---|
-| File upload, not "paste profile link" | Scraping breaks LinkedIn's terms, costs money, breaks often | Scraping APIs |
-| No login | "Sign in with LinkedIn" only gives name/photo/email, no post data | OAuth |
-| No backend **in v1** | Nothing to host, pay for, or leak | Node/Python server |
+| Analytics file upload | The file provides the analytics unavailable from basic OIDC; it stays local | Scraping APIs |
+| Optional basic-profile OAuth | Allows LinkedIn to provide a name without scraping; it does not provide analytics | Profile-page scraping |
+| No general-purpose backend in v1 | Only a small optional Worker is needed for OAuth | Node/Python server |
 | Vanilla JS, no framework | Beginners can contribute on day one; nothing to build | React / Next.js |
 | Fixed badge thresholds in v1 | We can't see other users' data; fake percentiles = lying | "Top 5%" |
 | v2 backend = Cloudflare Workers | JavaScript, serverless, free tier, database (D1) + file storage (R2) in one place; frontend stays on GitHub Pages | Express server on a VPS |
@@ -272,14 +286,33 @@ parser exists, using `SAMPLE_STATS` above.
 
 ## 11. v2: the backend (optional extras)
 
-v1 works with **no backend**. v2 adds a small serverless backend for things a browser can't do alone:
-a live counter, shareable links with a preview image, honest percentiles, and AI captions.
+The analytics experience works without a backend. The optional Worker currently handles LinkedIn OIDC;
+future backend features may add a live counter, shareable links with a preview image, honest percentiles,
+and AI captions.
+
+### LinkedIn profile authorization
+
+The static page reads the Worker origin from the `linkedin-oauth-worker` meta tag. When configured, the
+browser opens `/oauth/start` in a popup and accepts messages only from that popup and the configured
+Worker origin. The Worker requests only `openid profile`; its callback exchanges the code, calls
+`https://api.linkedin.com/v2/userinfo`, and posts only the normalized name to the opener. It does not
+request email or analytics scopes, store tokens, or receive the user's `.xlsx` file. The profile URL is
+validated locally for a LinkedIn `/in/` URL but is not fetched, transmitted, or matched to the OAuth
+account or Analytics export. Profile authorization alone cannot build the analytics story; the user
+must upload the export.
+
+Configure `APP_ORIGIN` and `LINKEDIN_REDIRECT_URI` as Worker variables and
+`LINKEDIN_CLIENT_ID` / `LINKEDIN_CLIENT_SECRET` as secrets. Register the HTTPS callback in the LinkedIn
+Developer Portal, then set the static site's Worker-origin meta tag. Leave the tag empty to disable
+the connection.
 
 ### 🔒 The backend's data rules (non-negotiable)
 
 1. **The LinkedIn export file and its rows never reach the backend.** Ever. Only the small things listed below.
 2. Everything except the anonymous counter is **opt-in**: the user clicks a button that says exactly what gets sent.
-3. **No names, no post links, no post text, no emails** in any request.
+3. Analytics/statistics endpoints never receive names, post links, post text, or emails. The separate
+   profile-authorization flow is the documented exception: LinkedIn returns a basic profile name, which
+   the Worker forwards to the browser without storing it.
 4. **IP addresses are never stored** (not in the database, not in our logs). They're only used in memory for rate limiting.
 5. Everything stored has an **expiry** and a way to **delete** it.
 
@@ -300,6 +333,7 @@ flowchart LR
 
     subgraph CF ["☁️ Cloudflare Worker · backend/"]
         API[router + CORS + rate limit]
+        OAUTH["/oauth/start + /oauth/callback"]
         API --> EV["/api/events + /api/stats<br/>counters"]
         API --> SH["/api/share + /c/:id<br/>share links"]
         API --> PC["/api/percentiles<br/>honest top X%"]
@@ -307,6 +341,9 @@ flowchart LR
     end
 
     APP -->|tiny JSON, never the file| API
+    APP -->|authorization popup| OAUTH
+    OAUTH <-->|openid profile only| LI
+    OAUTH -->|name only| APP
     EV --> D1[(D1 database)]
     PC --> D1
     SH --> D1

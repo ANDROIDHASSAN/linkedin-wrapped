@@ -8,18 +8,25 @@ import { getPersonality, getBadges } from "./persona.js";
 import { getCaption } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard } from "./share.js";
+import { normalizeLinkedInProfileUrl, normalizeOAuthWorkerOrigin } from "./linkedin.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
 const errorBox = document.getElementById("upload-error");
 const dropZone = document.getElementById("drop-zone");
 const fileInput = document.getElementById("file-input");
+const profileUrlInput = document.getElementById("profile-url");
+const connectButton = document.getElementById("connect-linkedin");
+const profileStatus = document.getElementById("profile-status");
+const oauthWorkerOrigin = normalizeOAuthWorkerOrigin(
+  document.querySelector('meta[name="linkedin-oauth-worker"]')?.content ?? "",
+);
 
 document.documentElement.classList.add("js");
 
-// Who the cards are about. The name comes from LinkedIn's file name
-// (AggregateAnalytics_<Name>_<start>_<end>.xlsx); the photo is optional and never leaves the device.
+// The name comes from optional LinkedIn authorization or the export filename; the photo stays on-device.
 const who = { name: null, photo: null };
+let connectedProfileName = null;
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
@@ -45,7 +52,7 @@ export async function handleFile(file) {
   try {
     const stats = computeStats(await parseExport(file), new Date().getFullYear());
     const personality = getPersonality(stats);
-    who.name = nameFromFile(file.name);
+    who.name = connectedProfileName || nameFromFile(file.name);
     const cards = buildCards(stats, personality, getBadges(stats), who);
     const player = startPlayer(storyScreen, cards, closeStory);
     addShareButton(player, getCaption(stats, personality));
@@ -57,6 +64,79 @@ export async function handleFile(file) {
     showError(err);
   }
 }
+
+if (oauthWorkerOrigin) {
+  connectButton.disabled = false;
+  profileStatus.textContent = "Optional connection is ready. Your profile URL is not sent to LinkedIn Wrapped.";
+} else if (document.querySelector('meta[name="linkedin-oauth-worker"]')?.content.trim()) {
+  profileStatus.textContent = "Profile connection is unavailable because its Worker URL is invalid. You can still use your Analytics export.";
+}
+
+let oauthPopup = null;
+let oauthPopupWatcher = null;
+connectButton.addEventListener("click", () => {
+  if (!oauthWorkerOrigin) return;
+  const suppliedProfileUrl = profileUrlInput.value.trim();
+  if (suppliedProfileUrl && !normalizeLinkedInProfileUrl(suppliedProfileUrl)) {
+    profileStatus.textContent = "Enter a valid LinkedIn profile URL, such as linkedin.com/in/your-profile.";
+    profileUrlInput.focus();
+    return;
+  }
+
+  const popup = window.open(
+    `${oauthWorkerOrigin}/oauth/start`,
+    "linkedin-oauth",
+    "popup,width=520,height=680",
+  );
+  if (!popup) {
+    profileStatus.textContent = "Your browser blocked the LinkedIn window. Allow pop-ups for this site and try again.";
+    return;
+  }
+
+  oauthPopup = popup;
+  connectButton.disabled = true;
+  profileStatus.textContent = "Finish authorizing in the LinkedIn window. Only your basic profile name is requested.";
+  clearInterval(oauthPopupWatcher);
+  oauthPopupWatcher = setInterval(() => {
+    if (oauthPopup?.closed) {
+      clearInterval(oauthPopupWatcher);
+      oauthPopupWatcher = null;
+      oauthPopup = null;
+      connectButton.disabled = false;
+      if (profileStatus.textContent.startsWith("Finish authorizing")) {
+        profileStatus.textContent = "LinkedIn connection closed before completion. You can try again or continue with your Analytics export.";
+      }
+    }
+  }, 500);
+});
+
+window.addEventListener("message", (event) => {
+  if (!oauthPopup || event.source !== oauthPopup || event.origin !== oauthWorkerOrigin) return;
+  const message = event.data;
+  clearInterval(oauthPopupWatcher);
+  oauthPopupWatcher = null;
+  oauthPopup = null;
+  connectButton.disabled = false;
+
+  if (message?.type === "linkedin-oauth-success" && typeof message.profile?.name === "string") {
+    connectedProfileName = message.profile.name.trim().replace(/\s+/g, " ").slice(0, 40);
+    if (!connectedProfileName) {
+      profileStatus.textContent = "LinkedIn did not return a usable name. You can still continue with your Analytics export.";
+      return;
+    }
+    profileStatus.textContent = `Connected as ${connectedProfileName}. Upload your Analytics export to generate the story cards.`;
+    return;
+  }
+
+  if (message?.type === "linkedin-oauth-error") {
+    profileStatus.textContent = message.code === "ACCESS_DENIED"
+      ? "LinkedIn authorization was cancelled. You can try again or continue with your Analytics export."
+      : "LinkedIn connection failed. Please try again later or continue with your Analytics export.";
+    return;
+  }
+
+  profileStatus.textContent = "LinkedIn returned an unexpected response. Please try again or continue with your Analytics export.";
+});
 
 // Share (#10, #11): turns the card on screen into a PNG and shares it with the caption.
 function addShareButton(player, caption) {

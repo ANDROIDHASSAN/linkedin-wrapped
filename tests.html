@@ -30,6 +30,7 @@
     import * as caption from "./src/caption.js";
     import * as cards from "./src/cards.js";
     import * as share from "./src/share.js";
+    import { normalizeLinkedInProfileUrl, normalizeOAuthWorkerOrigin } from "./src/linkedin.js";
 
     let passed = 0, failed = 0;
     const results = document.getElementById("results");
@@ -61,6 +62,18 @@
     check("SAMPLE_STATS has all 9 fields", Object.keys(SAMPLE_STATS).length, 9);
     check("SAMPLE_STATS engagementRate ≈ engagements / impressions",
       Math.round(SAMPLE_STATS.engagements / SAMPLE_STATS.impressions * 1000) / 1000, SAMPLE_STATS.engagementRate);
+    check("LinkedIn profile URL: canonical URL kept",
+      normalizeLinkedInProfileUrl("https://www.linkedin.com/in/ritesh-b-m-1b6587340/?trk=profile"), "https://www.linkedin.com/in/ritesh-b-m-1b6587340");
+    check("LinkedIn profile URL: bare domain accepted",
+      normalizeLinkedInProfileUrl("https://linkedin.com/in/example"), "https://www.linkedin.com/in/example");
+    check("LinkedIn profile URL: non-profile and lookalike domains rejected",
+      [normalizeLinkedInProfileUrl("https://www.linkedin.com/posts/example"), normalizeLinkedInProfileUrl("https://linkedin.com.example.org/in/example"), normalizeLinkedInProfileUrl("http://linkedin.com/in/example")],
+      [null, null, null]);
+    check("OAuth Worker URL: HTTPS origin accepted",
+      normalizeOAuthWorkerOrigin("https://oauth.example.test"), "https://oauth.example.test");
+    check("OAuth Worker URL: HTTPS required",
+      [normalizeOAuthWorkerOrigin("https://oauth.example.test"), normalizeOAuthWorkerOrigin("http://localhost:8787"), normalizeOAuthWorkerOrigin("http://oauth.example.test")],
+      ["https://oauth.example.test", null, null]);
 
     // ── Add your checks below, one section per issue ──
 

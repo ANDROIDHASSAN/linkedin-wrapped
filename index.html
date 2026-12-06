@@ -6,13 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>LinkedIn Wrapped</title>
   <meta name="description"
-    content="Drop your LinkedIn Analytics file, swipe through your year as story cards, and share one in a tap. The file is read on your device and never uploaded.">
+    content="Optionally connect LinkedIn for your name, then upload your Analytics export to make and share your year in story cards.">
   <meta name="theme-color" content="#f7f7f5">
   <meta name="color-scheme" content="light">
 
   <meta property="og:title" content="LinkedIn Wrapped">
-  <meta property="og:description" content="Your LinkedIn year as story cards. No login, no server, no scraping.">
+  <meta property="og:description" content="Your LinkedIn year as story cards. Optional basic-profile authorization; analytics stay on your device.">
   <meta property="og:type" content="website">
+  <meta name="linkedin-oauth-worker" content="">
 
   <link rel="icon"
     href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230a66c2'/><rect x='6' y='7' width='6' height='3' rx='1.5' fill='white'/><rect x='13' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/><rect x='20' y='7' width='6' height='3' rx='1.5' fill='white' opacity='.45'/></svg>">
@@ -46,10 +47,10 @@
     <main>
       <section class="band hero">
         <div class="glow" aria-hidden="true"></div>
-        <span class="eyebrow"><i aria-hidden="true"></i>Free · Open source · Your file never leaves your device</span>
+        <span class="eyebrow"><i aria-hidden="true"></i>Free · Open source · Analytics stay on your device</span>
         <h1>Your LinkedIn year, <em>wrapped.</em></h1>
-        <p class="lead">Drop the Analytics file LinkedIn already gives you. Swipe through your year as story cards, find
-          your LinkedIn personality, and share the best one in a tap.</p>
+        <p class="lead">Optionally connect LinkedIn for your name, then upload the Analytics file LinkedIn gives you.
+          Swipe through your year as story cards, find your LinkedIn personality, and share the best one in a tap.</p>
         <div class="ctas">
           <a class="btn btn-ink" href="#start">Get your Wrapped</a>
           <a class="btn btn-line" href="#how">How it works</a>
@@ -111,7 +112,19 @@
       </section>
 
       <section class="band start" id="start">
-        <div class="drop" id="drop-zone" data-reveal>
+        <div class="start-options">
+          <section class="profile-connect" aria-labelledby="profile-connect-title" data-reveal>
+            <span class="tag tag-next">Optional · basic profile only</span>
+            <h2 id="profile-connect-title">Personalize with your LinkedIn name</h2>
+            <p>Enter your public profile URL for reference, then authorize LinkedIn to share your name. We do not fetch or verify the URL. This connection does not provide analytics.</p>
+            <label for="profile-url">LinkedIn profile URL <span>(optional)</span></label>
+            <input id="profile-url" type="url" autocomplete="url" placeholder="https://www.linkedin.com/in/your-profile/">
+            <p class="profile-url-note">The URL is checked in this browser only. The authorized account's name is used on your cards; we do not verify it matches this URL or your Analytics export.</p>
+            <button class="btn btn-blue" type="button" id="connect-linkedin" disabled>Connect with LinkedIn</button>
+            <p id="profile-status" class="profile-status" role="status" aria-live="polite">Optional connection is not configured. You can still create a Wrapped with your Analytics export.</p>
+          </section>
+          <div class="option-divider" aria-hidden="true"><span>or</span></div>
+          <div class="drop" id="drop-zone" data-reveal>
           <div class="drop-icon" aria-hidden="true">
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
               stroke-linecap="round" stroke-linejoin="round">
@@ -119,8 +132,8 @@
               <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
             </svg>
           </div>
-          <h2>Drop your Analytics file</h2>
-          <p>The <b>.xlsx</b> from LinkedIn → Analytics → Export (past 365 days).</p>
+          <h2>Upload your Analytics file</h2>
+          <p>Required for your story cards: the <b>.xlsx</b> from LinkedIn → Analytics → Export (past 365 days).</p>
           <div class="row">
             <button class="btn btn-ink" type="button" id="choose-file">Choose file</button>
             <button class="btn btn-line photo-chip" type="button" id="add-photo">＋ Add your photo</button>
@@ -134,9 +147,10 @@
               <rect x="2.5" y="7" width="11" height="7.5" rx="2" fill="currentColor" />
               <path d="M5 7V5a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6" />
             </svg>
-            <span>Read on your device. Never uploaded, no login, no tracking.</span>
+            <span>Your Analytics file is read on this device and never uploaded. Optional profile authorization uses a secure Worker.</span>
           </div>
           <br><a class="soon" href="#how-to-export">Don't have the file? Here's how to get it</a>
+          </div>
         </div>
       </section>
 
@@ -190,7 +204,7 @@
         <div class="wrap" data-reveal>
           <div class="sec-head">
             <h2>Two minutes from file to post.</h2>
-            <p>No login and no LinkedIn password. Just the file LinkedIn already lets you download.</p>
+            <p>No LinkedIn password is shared with us. Optional authorization provides only your basic profile name; analytics come from your local export.</p>
           </div>
           <div class="steps">
             <div class="step"><span class="n">01</span>
@@ -278,7 +292,7 @@
           </div>
           <div class="facts">
             <div class="fact"><span>Where your file goes</span><b>Nowhere</b></div>
-            <div class="fact"><span>Login needed</span><b>None</b></div>
+            <div class="fact"><span>Profile connection</span><b>Optional</b></div>
             <div class="fact"><span>Profile scraping</span><b>Never</b></div>
             <div class="fact"><span>Built with</span><b>HTML, CSS, JS</b></div>
             <div class="fact"><span>Price</span><b>Free, open source</b></div>
