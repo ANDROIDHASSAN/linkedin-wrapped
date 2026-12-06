@@ -94,6 +94,25 @@ git pull upstream main
 git push origin main
 ```
 
+## Add yourself to the contributors page
+
+Shipped a task (code or no-code)? Put your face on [the contributors page](https://linkedin-wrapped-nine.vercel.app/contributors.html).
+
+1. Open [`contributors.json`](contributors.json) and press the ✏️ pencil (you can do it right on GitHub).
+2. Add a comma after the last `}` and paste your entry:
+   ```json
+   {
+     "name": "Your Name",
+     "github": "your-github-username",
+     "linkedin": "https://www.linkedin.com/in/your-id/",
+     "role": "Contributor"
+   }
+   ```
+3. Your photo comes from your GitHub profile picture automatically. `linkedin` and `role` are optional.
+4. Open a pull request with the title `Add <your name> to contributors`.
+
+An entry with a wrong GitHub username or a link that isn't `linkedin.com/in/...` is skipped, so double-check both.
+
 ## Stuck?
 
 Comment on your issue with: what you tried, what you expected, what happened (paste the error).

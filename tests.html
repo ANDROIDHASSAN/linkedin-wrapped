@@ -61,6 +61,16 @@
 
     // ── Add your checks below, one section per issue ──
 
+    // ── Contributors page: bad entries in contributors.json are skipped, never shown ──
+    const { cleanContributor } = await import("./src/contributors.js");
+    check("contributor: valid entry kept", cleanContributor({ name: " Asha ", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/" }),
+      { name: "Asha", github: "asha-dev", linkedin: "https://www.linkedin.com/in/asha/", role: "Contributor" });
+    check("contributor: missing name skipped", cleanContributor({ github: "asha-dev" }), null);
+    check("contributor: bad GitHub username skipped", cleanContributor({ name: "X", github: "a/../b" }), null);
+    check("contributor: non-LinkedIn link dropped", cleanContributor({ name: "X", github: "x", linkedin: "javascript:alert(1)" }).linkedin, null);
+    const realList = await (await fetch("./contributors.json")).json();
+    check("contributors.json: every entry is valid", realList.filter((c) => !cleanContributor(c)).length, 0);
+
     document.getElementById("summary").textContent =
       failed ? `❌ ${failed} failed, ${passed} passed` : `✅ All ${passed} checks passed`;
   </script>
