@@ -2,7 +2,7 @@
 // POST /api/profile   Authorization: Bearer <Clerk token>; form-data name, personality, year,
 //                     og (1200×627 JPEG, the LinkedIn preview) and card (one JPEG per card, in order)
 //                     → { url } e.g. https://…/u/hassan-kazi-3f9a1c7e20
-// GET /api/profile?name=… Authorization: Bearer <Clerk token> → { url }: the same link, nothing stored.
+// GET /api/profile?name=… Authorization: Bearer <Clerk token> → { url, exists }: the same link, nothing stored.
 // DELETE /api/profile Authorization: Bearer <Clerk token> → 204, everything for that person is gone.
 // Stored until deleted (PRIVACY.md → Wrapped profile). Never the analytics file or raw numbers.
 import { put, del, list } from "@vercel/blob";
@@ -62,7 +62,9 @@ export async function POST(request) {
 export async function GET(request) {
   const sub = await userId(request);
   if (!sub) return error("UNAUTHORIZED", "Sign in with Google to get your link.", 401);
-  return json({ url: await pageUrl(request, sub, new URL(request.url).searchParams.get("name")) });
+  const page = await readProfile(await codeFor(sub));
+  // exists: the page has been made (the nav's "My Wrapped" link). The name only decorates the link; the code finds it.
+  return json({ url: await pageUrl(request, sub, new URL(request.url).searchParams.get("name") ?? page?.name), exists: Boolean(page) });
 }
 
 export async function DELETE(request) {
