@@ -13,7 +13,12 @@ import { codeFor, cleanName } from "./_profile.js";
 
 const MAX = 1e10; // far above any real yearly impressions
 const count = (v) => (Number.isSafeInteger(v) && v >= 0 && v <= MAX ? v : null);
-const yearOf = (v) => (/^\d{4}$/.test(String(v ?? "")) ? String(v) : String(new Date().getUTCFullYear()));
+// Only this year or last year (a January Wrapped is still about last year); anything else is null.
+// Also keeps the GET cache to two keys per year, so made-up years can't force fresh Blob reads.
+const yearOf = (v) => {
+  const now = new Date().getUTCFullYear();
+  return [String(now), String(now - 1)].includes(String(v ?? now)) ? String(v ?? now) : null;
+};
 const path = (year, code) => `leaderboard/${year}/${code}.json`;
 
 async function readEntry(pathname) {
@@ -24,6 +29,10 @@ async function readEntry(pathname) {
 
 export async function GET(request) {
   const year = yearOf(new URL(request.url).searchParams.get("year"));
+  if (!year) return error("BAD_REQUEST", "Only this year's or last year's board.");
+  // Only cache misses reach here; a burst of cache-busting query strings gets throttled per visitor.
+  const limited = rateLimited(request, 30);
+  if (limited) return limited;
   // ponytail: one Blob read per entry and only the first 1000 entries; move to a database past that.
   const { blobs } = await list({ prefix: `leaderboard/${year}/`, limit: 1000 });
   const entries = (await Promise.all(blobs.map((b) => readEntry(b.pathname)))).filter(Boolean)
@@ -43,10 +52,11 @@ export async function POST(request) {
   const body = await request.json().catch(() => ({}));
   const name = cleanName(body.name);
   const impressions = count(body.impressions), engagements = count(body.engagements);
-  if (!name || impressions === null || engagements === null || engagements > impressions) {
-    return error("BAD_REQUEST", "Send a name and whole-number impressions ≥ engagements.");
+  const year = yearOf(body.year);
+  if (!name || !year || impressions === null || engagements === null || engagements > impressions) {
+    return error("BAD_REQUEST", "Send a name, this or last year, and whole-number impressions ≥ engagements.");
   }
-  await put(path(yearOf(body.year), await codeFor(sub)), JSON.stringify({ name, impressions, engagements }), {
+  await put(path(year, await codeFor(sub)), JSON.stringify({ name, impressions, engagements }), {
     access: "private", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json",
   });
   return json({ ok: true }, 201);
@@ -57,6 +67,8 @@ export async function DELETE(request) {
   if (limited) return limited;
   const sub = await userId(request);
   if (!sub) return error("UNAUTHORIZED", "Sign in with Google to leave the leaderboard.", 401);
-  await del(path(yearOf(new URL(request.url).searchParams.get("year")), await codeFor(sub)));
+  const year = yearOf(new URL(request.url).searchParams.get("year"));
+  if (!year) return error("BAD_REQUEST", "Only this year's or last year's entry.");
+  await del(path(year, await codeFor(sub)));
   return new Response(null, { status: 204 });
 }
