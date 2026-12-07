@@ -41,6 +41,7 @@
           <a class="hide-sm" href="#leaderboard">Leaderboard</a>
           <a class="hide-sm" href="contributors.html">Contributors</a>
           <button class="nav-signin needs-out" data-sign-in type="button">Sign in<span class="hide-sm"> with Google</span></button>
+          <a class="nav-mine needs-in" id="my-page" href="#start" hidden>My Wrapped</a>
           <div id="user-slot"></div>
           <a class="nav-cta" href="#start">Get yours</a>
         </div>
@@ -235,16 +236,14 @@
         <div class="wrap lb" data-reveal>
           <div class="lb-head">
             <h2>Leaderboard</h2>
-            <p>Top reach and engagement this year, from people who chose to join after their Wrapped.</p>
+            <p>Everyone who chose to join after their Wrapped, ranked by reach or engagement. Tap a card to see their Wrapped.</p>
             <div class="lb-tabs" role="group" aria-label="Rank by">
               <button type="button" data-sort="reach" aria-pressed="true">Reach</button>
               <button type="button" data-sort="engagements" aria-pressed="false">Engagements</button>
             </div>
           </div>
-          <table class="lb-table">
-            <thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col">Impressions</th><th scope="col">Engagements</th><th scope="col">Rate</th></tr></thead>
-            <tbody></tbody>
-          </table>
+          <p class="lb-sum" aria-live="polite"></p>
+          <ol class="lb-grid"></ol>
           <p class="lb-empty">No one yet. Make your Wrapped and be the first to join.</p>
         </div>
       </section>

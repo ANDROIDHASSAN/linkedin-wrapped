@@ -7,7 +7,7 @@ import { computeStats } from "./stats.js";
 import { getPersonality, getBadges } from "./persona.js";
 import { getCaption, SITE } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
-import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile, profileUrl } from "./share.js";
+import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile, profileUrl, myPage } from "./share.js";
 import { initAuth, isSignedIn, openSignIn, getToken } from "./auth.js";
 import { loadLeaderboard, joinLeaderboard, leaveLeaderboard } from "./leaderboard.js";
 
@@ -123,6 +123,7 @@ function addShareButton(cards, caption, meta) {
     del.addEventListener("click", async () => {
       del.disabled = true;
       const ok = await (share.page ? getToken().then(deleteProfile) : deleteShareLink(share.id, share.deleteToken)).catch(() => false);
+      if (ok && share.page) myPageLink.hidden = true;
       if (ok) share = null;
       tip.textContent = ok ? "Deleted ✅" : "Couldn't delete it. Please try again.";
     });
@@ -159,7 +160,11 @@ function addShareButton(cards, caption, meta) {
         tip.append(link(composer, "Open LinkedIn →"));
         showPost(text, composer, result === "downloaded" ? cards.length : null, addPic);
       }
-      if (share?.page) tip.append(" ", link(share.url, "See your page →"));
+      if (share?.page) {
+        tip.append(" ", link(share.url, "See your page →"));
+        Object.assign(myPageLink, { href: share.url, hidden: false });
+        loadLeaderboard(); // a joined person's card picks up the new page
+      }
       if (share) tip.append(" ", deleteButton());
       tip.hidden = !tip.textContent;
     } catch (err) {
@@ -180,7 +185,7 @@ function addShareButton(cards, caption, meta) {
 function addLeaderboardButton(name, { year, impressions, engagements }) {
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
   const join = el("button", { type: "button", className: "story-delete", textContent: "Join the public leaderboard" });
-  const note = el("p", { className: "story-note", textContent: `Puts "${name}", your impressions and engagements on the public leaderboard. Remove it any time.` });
+  const note = el("p", { className: "story-note", textContent: `Puts "${name}", your impressions and engagements on the public leaderboard, with a link to your Wrapped page once you share it. Remove it any time.` });
   note.setAttribute("role", "status");
   join.addEventListener("click", async () => {
     join.disabled = true;
@@ -296,6 +301,18 @@ if (guide) {
   });
 }
 
+// Nav "My Wrapped": the signed-in person's own page, once they have shared one. Shown next to the avatar.
+const myPageLink = document.getElementById("my-page");
+let myPageChecked = false;
+function showMyPage(user) {
+  if (!user) return void (myPageChecked = false, myPageLink.hidden = true);
+  if (myPageChecked) return; // Clerk calls onUser on every change
+  myPageChecked = true;
+  getToken().then(myPage).then((page) => {
+    if (page?.exists) Object.assign(myPageLink, { href: page.url, hidden: false });
+  }, () => { myPageChecked = false; });
+}
+
 // Google sign-in (unlocks the upload box) also fills the name and photo on the cards.
 let googlePhotoUrl = null;
 initAuth({
@@ -303,6 +320,7 @@ initAuth({
   slot: document.getElementById("user-slot"),
   onUser: (user) => {
     google.name = user?.name || null;
+    showMyPage(user);
     const url = user?.photoUrl ?? null;
     if (url === googlePhotoUrl) return; // Clerk calls this on every change; fetch each photo once
     googlePhotoUrl = url;

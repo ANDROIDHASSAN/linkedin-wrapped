@@ -125,6 +125,13 @@ export async function profileUrl(name, token) {
   }
 }
 
+// { url, exists } for the signed-in person's own page (the nav's "My Wrapped"), or null.
+export async function myPage(token) {
+  if (!token) return null;
+  const res = await fetch("/api/profile", { headers: { Authorization: `Bearer ${token}` } }).catch(() => null);
+  return res?.ok ? res.json() : null;
+}
+
 export const deleteProfile = (token) =>
   fetch("/api/profile", { method: "DELETE", headers: { Authorization: `Bearer ${token}` } }).then((r) => r.ok);
 
