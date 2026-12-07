@@ -6,17 +6,13 @@
 // DELETE /api/profile Authorization: Bearer <Clerk token> → 204, everything for that person is gone.
 // Stored until deleted (PRIVACY.md → Wrapped profile). Never the analytics file or raw numbers.
 import { put, del, list } from "@vercel/blob";
-import { json, error, sha256, rateLimited, publicOrigin } from "./_share.js";
+import { json, error, rateLimited, publicOrigin } from "./_share.js";
 import { userId } from "./_auth.js";
-import { profilePaths, readProfile, slug, PERSONALITY } from "./_profile.js";
+import { profilePaths, readProfile, slug, PERSONALITY, codeFor, cleanName } from "./_profile.js";
 
 // 1 MB + 15 × 200 KB stays under the 4.5 MB request limit of Vercel Functions.
 const MAX_OG = 1024 * 1024, MAX_CARD = 200 * 1024, MAX_CARDS = 15;
 const isJpeg = (b) => b.length > 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-// The code in the link comes from the Clerk id, so a person always gets the same link and nobody else's.
-const codeFor = async (sub) => (await sha256(`lw-profile:${sub}`)).slice(0, 10);
-// This text ends up on a page under our domain: printable, short, and escaped again when shown.
-const cleanName = (v) => String(v ?? "").replace(/[\p{C}<>]/gu, "").trim().slice(0, 60);
 const pageUrl = async (request, sub, name) => `${publicOrigin(request)}/u/${slug(cleanName(name))}${await codeFor(sub)}`;
 
 async function jpegBytes(file, max) {
