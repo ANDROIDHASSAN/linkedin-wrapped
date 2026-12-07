@@ -9,6 +9,7 @@ import { getCaption, SITE } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile, profileUrl } from "./share.js";
 import { initAuth, isSignedIn, openSignIn, getToken } from "./auth.js";
+import { loadLeaderboard, joinLeaderboard, leaveLeaderboard } from "./leaderboard.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -63,6 +64,7 @@ export async function handleFile(file) {
     });
     startPlayer(storyScreen, cards, closeStory);
     addShareButton(cards, getCaption(stats, personality), { name, personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
+    if (isSignedIn() && name) addLeaderboardButton(name, stats);
     uploadScreen.hidden = true; // only after the player is ready, so an error stays visible
     storyScreen.hidden = false;
     storyScreen.focus();
@@ -172,6 +174,27 @@ function addShareButton(cards, caption, meta) {
     }
   });
   storyScreen.append(button, note, tip);
+}
+
+// Opt-in: nothing goes to the leaderboard until this is pressed (PRIVACY.md → Leaderboard).
+function addLeaderboardButton(name, { year, impressions, engagements }) {
+  const el = (tag, props) => Object.assign(document.createElement(tag), props);
+  const join = el("button", { type: "button", className: "story-delete", textContent: "Join the public leaderboard" });
+  const note = el("p", { className: "story-note", textContent: `Puts "${name}", your impressions and engagements on the public leaderboard. Remove it any time.` });
+  note.setAttribute("role", "status");
+  join.addEventListener("click", async () => {
+    join.disabled = true;
+    const token = await getToken().catch(() => null);
+    const on = join.dataset.on === "1";
+    const ok = on ? await leaveLeaderboard(token, year) : await joinLeaderboard(token, { name, year, impressions, engagements });
+    join.disabled = false;
+    if (!ok) return void (note.textContent = "Couldn't reach the leaderboard. Please try again.");
+    join.dataset.on = on ? "" : "1";
+    join.textContent = on ? "Join the public leaderboard" : "Remove me from the leaderboard";
+    note.textContent = on ? "Removed ✅ It leaves the board within a minute." : "You're on the leaderboard ✅";
+    loadLeaderboard();
+  });
+  storyScreen.append(join, note);
 }
 
 // Says what will happen before LinkedIn opens. The link is a fresh click, so the browser lets the tab open.
@@ -290,6 +313,8 @@ initAuth({
       : null;
   },
 });
+
+loadLeaderboard();
 
 // Sections fade in as they scroll into view.
 const io = new IntersectionObserver((entries) => {
