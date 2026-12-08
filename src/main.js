@@ -26,15 +26,15 @@ if (commits) commits.innerHTML = Array.from({ length: 168 }, (_, i) =>
   `<i style="--l:${[.06, .06, .18, .35, .6, .9][Math.floor(rnd(i) * 6)]};--d:${(rnd(i + 999) * 7).toFixed(1)}s"></i>`).join("");
 
 // Who the cards are about. The name comes from LinkedIn's file name
-// (AggregateAnalytics_<Name>_<start>_<end>.xlsx), or the workbook Title when renamed; the photo is optional and never leaves the device.
-const who = { name: null, photo: null };
-const google = { name: null, photo: null }; // from Google sign-in; the file name and a chosen photo win
+// (AggregateAnalytics_<Name>_<start>_<end>.xlsx), or the workbook Title when renamed; the photo is the Google one.
+const who = { name: null };
+const google = { name: null, photo: null }; // from Google sign-in; the file name wins
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
 }
 
-// Square-crops and shrinks the photo to 320px JPEG on the device (also drops EXIF/location data).
+// Square-crops and shrinks the Google photo to 320px JPEG on the device, so the PNG export can draw it.
 async function photoToDataUrl(file) {
   const bitmap = await createImageBitmap(file);
   const side = Math.min(bitmap.width, bitmap.height);
@@ -60,7 +60,7 @@ export async function handleFile(file) {
     const name = who.name ?? google.name;
     const cards = buildCards(stats, personality, getBadges(stats), {
       name,
-      photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
+      photo: await google.photo, // Promise<dataURL | null> | null
     });
     startPlayer(storyScreen, cards, closeStory);
     addShareButton(cards, getCaption(stats, personality), { name, personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
@@ -181,25 +181,34 @@ function addShareButton(cards, caption, meta) {
   storyScreen.append(button, note, tip);
 }
 
-// Opt-in: nothing goes to the leaderboard until this is pressed (PRIVACY.md → Leaderboard).
+// Everyone signed in goes on the leaderboard as soon as their story is made (PRIVACY.md → Leaderboard);
+// the upload box says so before the file is chosen. This button takes them off, or puts them back.
 function addLeaderboardButton(name, { year, impressions, engagements }) {
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
-  const join = el("button", { type: "button", className: "story-delete", textContent: "Join the public leaderboard" });
-  const note = el("p", { className: "story-note", textContent: `Puts "${name}", your impressions and engagements on the public leaderboard, with a link to your Wrapped page once you share it. Remove it any time.` });
+  const toggle = el("button", { type: "button", className: "story-delete", hidden: true });
+  const note = el("p", { className: "story-note" });
   note.setAttribute("role", "status");
-  join.addEventListener("click", async () => {
-    join.disabled = true;
-    const token = await getToken().catch(() => null);
-    const on = join.dataset.on === "1";
-    const ok = on ? await leaveLeaderboard(token, year) : await joinLeaderboard(token, { name, year, impressions, engagements });
-    join.disabled = false;
-    if (!ok) return void (note.textContent = "Couldn't reach the leaderboard. Please try again.");
-    join.dataset.on = on ? "" : "1";
-    join.textContent = on ? "Join the public leaderboard" : "Remove me from the leaderboard";
-    note.textContent = on ? "Removed ✅ It leaves the board within a minute." : "You're on the leaderboard ✅";
+  const show = (on, text) => {
+    toggle.dataset.on = on ? "1" : "";
+    toggle.textContent = on ? "Remove me from the leaderboard" : "Put me back on the leaderboard";
+    toggle.hidden = false;
+    note.textContent = text;
     loadLeaderboard();
+  };
+  const send = (auto) => getToken().catch(() => null).then((t) => joinLeaderboard(t, { name, year, impressions, engagements, auto }));
+  send(true).then((res) => {
+    if (!res) return void (note.textContent = "Couldn't reach the leaderboard right now.");
+    show(!res.hidden, res.hidden ? "You're hidden from the public leaderboard." : `You're on the public leaderboard as "${name}" with your impressions and engagements.`);
   });
-  storyScreen.append(join, note);
+  toggle.addEventListener("click", async () => {
+    toggle.disabled = true;
+    const on = toggle.dataset.on === "1";
+    const ok = on ? await leaveLeaderboard(await getToken().catch(() => null), year) : Boolean(await send(false));
+    toggle.disabled = false;
+    if (!ok) return void (note.textContent = "Couldn't reach the leaderboard. Please try again.");
+    show(!on, on ? "Removed ✅ You leave the board within a minute, and your numbers are erased." : "You're back on the leaderboard ✅");
+  });
+  storyScreen.append(toggle, note);
 }
 
 // Says what will happen before LinkedIn opens. The link is a fresh click, so the browser lets the tab open.
@@ -257,24 +266,6 @@ dropZone.addEventListener("drop", (e) => {
   dropZone.classList.remove("over");
   if (!isSignedIn()) return openSignIn(); // Google sign-in comes first
   if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-// Optional photo for the cards.
-const photoInput = document.getElementById("photo-input");
-const photoButton = document.getElementById("add-photo");
-photoButton.addEventListener("click", () => photoInput.click());
-photoInput.addEventListener("change", async () => {
-  const file = photoInput.files[0];
-  if (!file) return;
-  try {
-    who.photo = await photoToDataUrl(file);
-    const img = Object.assign(document.createElement("img"), { src: who.photo, alt: "" });
-    photoButton.replaceChildren(img, "Photo added");
-  } catch (err) {
-    errorBox.textContent = "Couldn't read that photo. Try a JPG or PNG.";
-    errorBox.hidden = false;
-    console.error(err);
-  }
 });
 
 // Export guide (#17): the recording drives which step is lit; clicking a step jumps the video there.

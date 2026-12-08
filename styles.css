@@ -96,8 +96,6 @@ h1 em { font-style: normal; background: linear-gradient(90deg, var(--blue), var(
 .drop h2 { font-size: clamp(24px, 2.6vw, 30px); margin: 0 0 6px; }
 .drop p { margin: 0; color: var(--soft); font-size: 15px; }
 .drop .row { position: relative; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; margin-top: 22px; }
-.photo-chip { display: inline-flex; align-items: center; gap: 8px; }
-.photo-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
 .soon { display: inline-block; margin-top: 16px; font-size: 14px; color: var(--soft); }
 .safe { display: inline-flex; gap: 8px; align-items: center; margin-top: 18px; font-size: 14px; color: var(--soft); }
 .safe svg { flex: none; color: #16a34a; }
