@@ -26,15 +26,15 @@ if (commits) commits.innerHTML = Array.from({ length: 168 }, (_, i) =>
   `<i style="--l:${[.06, .06, .18, .35, .6, .9][Math.floor(rnd(i) * 6)]};--d:${(rnd(i + 999) * 7).toFixed(1)}s"></i>`).join("");
 
 // Who the cards are about. The name comes from LinkedIn's file name
-// (AggregateAnalytics_<Name>_<start>_<end>.xlsx), or the workbook Title when renamed; the photo is optional and never leaves the device.
-const who = { name: null, photo: null };
-const google = { name: null, photo: null }; // from Google sign-in; the file name and a chosen photo win
+// (AggregateAnalytics_<Name>_<start>_<end>.xlsx), or the workbook Title when renamed; the photo is the Google one.
+const who = { name: null };
+const google = { name: null, photo: null }; // from Google sign-in; the file name wins
 export function nameFromFile(fileName) {
   const m = /^AggregateAnalytics_(.+?)_\d{4}-\d{2}-\d{2}_\d{4}-\d{2}-\d{2}/.exec(fileName);
   return m ? m[1].trim().slice(0, 40) || null : null;
 }
 
-// Square-crops and shrinks the photo to 320px JPEG on the device (also drops EXIF/location data).
+// Square-crops and shrinks the Google photo to 320px JPEG on the device, so the PNG export can draw it.
 async function photoToDataUrl(file) {
   const bitmap = await createImageBitmap(file);
   const side = Math.min(bitmap.width, bitmap.height);
@@ -60,7 +60,7 @@ export async function handleFile(file) {
     const name = who.name ?? google.name;
     const cards = buildCards(stats, personality, getBadges(stats), {
       name,
-      photo: who.photo ?? (await google.photo), // google.photo: Promise<dataURL | null> | null
+      photo: await google.photo, // Promise<dataURL | null> | null
     });
     startPlayer(storyScreen, cards, closeStory);
     addShareButton(cards, getCaption(stats, personality), { name, personality: personality && `${personality.name} ${personality.emoji}`, year: stats.year });
@@ -266,24 +266,6 @@ dropZone.addEventListener("drop", (e) => {
   dropZone.classList.remove("over");
   if (!isSignedIn()) return openSignIn(); // Google sign-in comes first
   if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
-});
-
-// Optional photo for the cards.
-const photoInput = document.getElementById("photo-input");
-const photoButton = document.getElementById("add-photo");
-photoButton.addEventListener("click", () => photoInput.click());
-photoInput.addEventListener("change", async () => {
-  const file = photoInput.files[0];
-  if (!file) return;
-  try {
-    who.photo = await photoToDataUrl(file);
-    const img = Object.assign(document.createElement("img"), { src: who.photo, alt: "" });
-    photoButton.replaceChildren(img, "Photo added");
-  } catch (err) {
-    errorBox.textContent = "Couldn't read that photo. Try a JPG or PNG.";
-    errorBox.hidden = false;
-    console.error(err);
-  }
 });
 
 // Export guide (#17): the recording drives which step is lit; clicking a step jumps the video there.
