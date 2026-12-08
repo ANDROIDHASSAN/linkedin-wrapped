@@ -460,6 +460,31 @@ a.lbp-name:hover { color: #ff8fb0; }
 .lbp .lb-remove { font: inherit; background: none; border: 0; padding: 0; color: rgba(244, 244, 247, .55); text-decoration: underline; cursor: pointer; }
 .lbp-foot { color: rgba(244, 244, 247, .5); }
 .lbp-foot a { color: rgba(244, 244, 247, .75); }
+/* extra motion: flowing heading, shine + sparkles on #1, rising steps, hover lifts, flowing bars, confetti */
+.lbp-hero h1 em { background-size: 220% 100%; animation: lbp-flow 5s ease-in-out infinite alternate; }
+@keyframes lbp-flow { to { background-position: 100% 0; } }
+.lbp-pod-pic::after { content: ""; position: absolute; inset: 0; border-radius: 16px; background: linear-gradient(110deg, transparent 35%, rgba(255, 255, 255, .5) 50%, transparent 65%) 0 0 / 250% 100% no-repeat; background-position: 150% 0; animation: lbp-shine 3.2s ease-in-out infinite; pointer-events: none; }
+.lbp-pod-2 .lbp-pod-pic::after { animation-delay: 1s; } .lbp-pod-3 .lbp-pod-pic::after { animation-delay: 2s; }
+@keyframes lbp-shine { 0%, 55% { background-position: 150% 0; } 100% { background-position: -60% 0; } }
+.lbp-spark { position: absolute; font-size: 20px; animation: lbp-twinkle 1.8s ease-in-out infinite; pointer-events: none; }
+.lbp-spark-a { top: -10px; left: -14px; } .lbp-spark-b { top: 30%; right: -18px; animation-delay: .6s; } .lbp-spark-c { bottom: -12px; left: 20%; animation-delay: 1.2s; font-size: 14px; }
+@keyframes lbp-twinkle { 0%, 100% { opacity: 0; transform: scale(.4) rotate(0); } 50% { opacity: 1; transform: scale(1.1) rotate(25deg); } }
+.lbp-pod { transition: transform .35s var(--ease); }
+.lbp-pod:hover { transform: translateY(-8px); }
+.lbp-pod:hover .lbp-medal { animation: lbp-spin .8s var(--ease); }
+@keyframes lbp-spin { to { transform: rotateY(360deg); } }
+.lbp-step { transform-origin: bottom; animation: lbp-raise .9s var(--ease) both; animation-delay: inherit; }
+@keyframes lbp-raise { from { transform: scaleY(0); } }
+.lbp-pod-1 .lbp-step { animation-name: lbp-raise, lbp-gold; animation-duration: .9s, 2.6s; animation-iteration-count: 1, infinite; animation-direction: normal, alternate; }
+@keyframes lbp-gold { to { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 -10px 50px -10px rgba(255, 211, 77, .45); } }
+.lbp-table tbody tr { animation-delay: calc(var(--i, 0) * 70ms) !important; }
+.lbp-bar { background: linear-gradient(90deg, #0a66c2, #ff5c8d, #ffd34d, #0a66c2) 0 0 / 300% 100%; animation: lbp-grow .9s var(--ease) both .2s, lbp-flow 3s linear infinite; }
+.lbp-stats div { transition: transform .3s var(--ease), box-shadow .3s; }
+.lbp-stats div:hover { transform: translateY(-4px) scale(1.04); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .25), 0 14px 40px -14px rgba(255, 92, 141, .5); }
+.lbp-cta { background-size: 200% 200%; animation: lbp-flow 6s ease-in-out infinite alternate; }
+.lbp-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.lbp-confetti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; opacity: 0; animation: lbp-fall var(--t) cubic-bezier(.25, .6, .5, 1) var(--d) forwards; }
+@keyframes lbp-fall { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), 105vh) rotate(var(--r)); } }
 .lbp-podium[hidden], .lbp-table-wrap[hidden] { display: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (max-width: 640px) {
@@ -471,7 +496,7 @@ a.lbp-name:hover { color: #ff8fb0; }
   .lbp-title { font-size: 10px; }
   .lbp-table td, .lbp-table th { padding: 10px 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .lbp *, .lbp *::before { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .lbp *, .lbp *::before, .lbp *::after { animation: none !important; } .lbp-spark { display: none; } }
 .nav-links a.nav-mine { color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
 .lb-empty { color: var(--soft); text-align: center; margin: 18px 0 0; }
 .story-share { min-width: 210px; }

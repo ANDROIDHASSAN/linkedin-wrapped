@@ -32,15 +32,17 @@ function podiumCard(e, rank, sort) {
   const pic = el("div", "lbp-pod-pic");
   if (e.image) pic.append(Object.assign(el("img"), { src: e.image, alt: "", loading: "lazy", width: 1200, height: 627 }));
   else pic.append(el("span", "lbp-initials", initials(e.name)));
-  if (rank === 1) pic.append(el("span", "lbp-crown", "👑"));
+  if (rank === 1) pic.append(el("span", "lbp-crown", "👑"), el("span", "lbp-spark lbp-spark-a", "✨"), el("span", "lbp-spark lbp-spark-b", "✨"), el("span", "lbp-spark lbp-spark-c", "✨"));
   const m = metricOf(sort);
+  const big = el("b", "lbp-big", num(e[m]));
+  big.dataset.to = String(e[m]); // counted up after drawing
   card.append(
     pic,
     el("span", "lbp-medal", medal),
     el("span", "lbp-title", title),
     nameNode(e, "lbp-pod-name"),
     el("span", "lbp-persona", e.personality ?? ""),
-    el("b", "lbp-big", num(e[m])),
+    big,
     el("span", "lbp-big-label", m === "impressions" ? "impressions" : "engagements"),
     el("div", "lbp-step", `#${rank}`),
   );
@@ -51,6 +53,7 @@ function podiumCard(e, rank, sort) {
 function row(e, rank, sort, top) {
   const m = metricOf(sort);
   const tr = el("tr", e[m] == null ? "lbp-locked" : "");
+  tr.style.setProperty("--i", String(Math.min(rank, 20)));
   const who = el("td", "lbp-who");
   who.append(nameNode(e, "lbp-name"), el("span", "lbp-chip", e.personality ?? (e[m] == null ? "Numbers locked 🔒" : "Mystery poster 🕵️")));
   const bar = el("td", "lbp-bar-cell lb-hide-sm");
@@ -73,6 +76,21 @@ function countUp(node, to) {
   requestAnimationFrame(tick);
 }
 
+// A one-off burst of confetti over the page (skipped when motion is reduced).
+function confetti(root) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const box = el("div", "lbp-confetti");
+  box.setAttribute("aria-hidden", "true");
+  const colors = ["#0a66c2", "#ff5c8d", "#ffd34d", "#7c3aed", "#22c55e", "#ffffff"];
+  for (let i = 0; i < 70; i++) {
+    const bit = el("i");
+    bit.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};--d:${(Math.random() * 1.2).toFixed(2)}s;--t:${(2.4 + Math.random() * 1.8).toFixed(2)}s;--x:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 720)}deg`;
+    box.append(bit);
+  }
+  root.append(box);
+  setTimeout(() => box.remove(), 5000);
+}
+
 // Fills #leaderboard; the tabs re-sort what is already loaded.
 export async function loadLeaderboard(root = document.getElementById("leaderboard")) {
   if (!root) return;
@@ -92,6 +110,7 @@ export async function loadLeaderboard(root = document.getElementById("leaderboar
     list.replaceChildren(...rest.map((e, i) => row(e, top3.length + i + 1, sort, sorted[0]?.[m] ?? 0)));
     list.closest(".lbp-table-wrap").hidden = !rest.length;
     empty.hidden = entries.length > 0;
+    podium.querySelectorAll(".lbp-big").forEach((b) => countUp(b, Number(b.dataset.to)));
   };
   root.querySelectorAll("[data-sort]").forEach((tab) => {
     tab.onclick = () => {
@@ -113,6 +132,7 @@ export async function loadLeaderboard(root = document.getElementById("leaderboar
   stats.forEach((node) => countUp(node, totals[node.dataset.stat]));
   empty.textContent = "Abhi koi nahi. Be the first one on the board 👀";
   draw();
+  if (entries.length) confetti(root);
 }
 
 // { ok: true } (on the board), { hidden: true } (auto send for someone who removed themselves) or null on failure.
