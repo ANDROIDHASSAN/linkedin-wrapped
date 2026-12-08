@@ -20,9 +20,9 @@ const nameNode = (e, className) => (e.page
   : el("span", className, e.name));
 
 const PODIUM = [
-  { medal: "🥇", title: "Algorithm ka Baap" },
-  { medal: "🥈", title: "Feed ka Shehzada" },
-  { medal: "🥉", title: "Viral-ish Legend" },
+  { medal: "🥇", title: "Algorithm's Favourite" },
+  { medal: "🥈", title: "Feed Royalty" },
+  { medal: "🥉", title: "Almost Viral" },
 ];
 
 // Top 3 with numbers: picture (their Wrapped preview, or initials), medal, title, name, the big number.
@@ -81,7 +81,7 @@ function confetti(root) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const box = el("div", "lbp-confetti");
   box.setAttribute("aria-hidden", "true");
-  const colors = ["#0a66c2", "#ff5c8d", "#ffd34d", "#7c3aed", "#22c55e", "#ffffff"];
+  const colors = ["#0a66c2", "#ff5c8d", "#8b5cf6", "#f2b705", "#0b0b10"];
   for (let i = 0; i < 70; i++) {
     const bit = el("i");
     bit.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % colors.length]};--d:${(Math.random() * 1.2).toFixed(2)}s;--t:${(2.4 + Math.random() * 1.8).toFixed(2)}s;--x:${Math.round(Math.random() * 160 - 80)}px;--r:${Math.round(Math.random() * 720)}deg`;
@@ -130,7 +130,7 @@ export async function loadLeaderboard(root = document.getElementById("leaderboar
     engagements: entries.reduce((n, e) => n + (e.engagements ?? 0), 0),
   };
   stats.forEach((node) => countUp(node, totals[node.dataset.stat]));
-  empty.textContent = "Abhi koi nahi. Be the first one on the board 👀";
+  empty.textContent = "No one here yet. Be the first on the board 👀";
   draw();
   if (entries.length) confetti(root);
 }
