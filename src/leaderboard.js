@@ -1,11 +1,11 @@
 // Leaderboard (api/leaderboard.js): the section on the home page, and the opt-in after a story.
-// Only signed-in people who press "Join the leaderboard" are on it: name, impressions, engagements,
-// and a link to their Wrapped page once they have shared one.
+// Everyone who makes a Wrapped while signed in, and everyone with a Wrapped page: name, impressions,
+// engagements (null for pages made before the board), and a link to their Wrapped page.
 
 const fmt = new Intl.NumberFormat("en", { notation: "compact", maximumFractionDigits: 1 });
 const SORTS = {
-  reach: (a, b) => b.impressions - a.impressions,
-  engagements: (a, b) => b.engagements - a.engagements,
+  reach: (a, b) => (b.impressions ?? -1) - (a.impressions ?? -1),
+  engagements: (a, b) => (b.engagements ?? -1) - (a.engagements ?? -1),
 };
 let entries = [];
 
@@ -21,9 +21,10 @@ function card(e, rank) {
   if (e.image) pic.append(Object.assign(document.createElement("img"), { src: e.image, alt: "", loading: "lazy", width: 1200, height: 627 }));
   else pic.append(el("span", "lb-initials", initials(e.name)));
   pic.append(el("span", "lb-rank", `#${rank}`));
-  const rate = e.impressions ? `${((e.engagements / e.impressions) * 100).toFixed(1)}%` : "–";
+  const num = (n) => (n == null ? "–" : fmt.format(n));
+  const rate = e.impressions && e.engagements != null ? `${((e.engagements / e.impressions) * 100).toFixed(1)}%` : "–";
   const nums = el("dl", "lb-nums");
-  for (const [k, v] of [["Impressions", fmt.format(e.impressions)], ["Engagements", fmt.format(e.engagements)], ["Rate", rate]]) {
+  for (const [k, v] of [["Impressions", num(e.impressions)], ["Engagements", num(e.engagements)], ["Rate", rate]]) {
     const row = el("div", "");
     row.append(el("dt", "", k), el("dd", "", v));
     nums.append(row);
@@ -44,7 +45,7 @@ export async function loadLeaderboard(root = document.getElementById("leaderboar
     const sort = root.querySelector("[aria-pressed=true]")?.dataset.sort ?? "reach";
     list.replaceChildren(...[...entries].sort(SORTS[sort]).slice(0, 50).map((e, i) => card(e, i + 1)));
     empty.hidden = entries.length > 0;
-    const total = entries.reduce((n, e) => n + e.impressions, 0);
+    const total = entries.reduce((n, e) => n + (e.impressions ?? 0), 0);
     sum.textContent = entries.length ? `${entries.length} ${entries.length === 1 ? "person" : "people"} · ${fmt.format(total)} impressions together` : "";
   };
   root.querySelectorAll("[data-sort]").forEach((tab) => {
@@ -62,14 +63,15 @@ export async function loadLeaderboard(root = document.getElementById("leaderboar
   draw();
 }
 
-export async function joinLeaderboard(token, { name, year, impressions, engagements }) {
-  if (!token) return false;
+// { ok: true } (on the board), { hidden: true } (auto send for someone who removed themselves) or null on failure.
+export async function joinLeaderboard(token, { name, year, impressions, engagements, auto = false }) {
+  if (!token) return null;
   const res = await fetch("/api/leaderboard", {
     method: "POST",
     headers: { Authorization: `Bearer ${token}`, "content-type": "application/json" },
-    body: JSON.stringify({ name, year, impressions, engagements }),
+    body: JSON.stringify({ name, year, impressions, engagements, auto }),
   }).catch(() => null);
-  return Boolean(res?.ok);
+  return res?.ok ? res.json().catch(() => ({ ok: true })) : null;
 }
 
 export async function leaveLeaderboard(token, year) {

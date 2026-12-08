@@ -181,25 +181,34 @@ function addShareButton(cards, caption, meta) {
   storyScreen.append(button, note, tip);
 }
 
-// Opt-in: nothing goes to the leaderboard until this is pressed (PRIVACY.md → Leaderboard).
+// Everyone signed in goes on the leaderboard as soon as their story is made (PRIVACY.md → Leaderboard);
+// the upload box says so before the file is chosen. This button takes them off, or puts them back.
 function addLeaderboardButton(name, { year, impressions, engagements }) {
   const el = (tag, props) => Object.assign(document.createElement(tag), props);
-  const join = el("button", { type: "button", className: "story-delete", textContent: "Join the public leaderboard" });
-  const note = el("p", { className: "story-note", textContent: `Puts "${name}", your impressions and engagements on the public leaderboard, with a link to your Wrapped page once you share it. Remove it any time.` });
+  const toggle = el("button", { type: "button", className: "story-delete", hidden: true });
+  const note = el("p", { className: "story-note" });
   note.setAttribute("role", "status");
-  join.addEventListener("click", async () => {
-    join.disabled = true;
-    const token = await getToken().catch(() => null);
-    const on = join.dataset.on === "1";
-    const ok = on ? await leaveLeaderboard(token, year) : await joinLeaderboard(token, { name, year, impressions, engagements });
-    join.disabled = false;
-    if (!ok) return void (note.textContent = "Couldn't reach the leaderboard. Please try again.");
-    join.dataset.on = on ? "" : "1";
-    join.textContent = on ? "Join the public leaderboard" : "Remove me from the leaderboard";
-    note.textContent = on ? "Removed ✅ It leaves the board within a minute." : "You're on the leaderboard ✅";
+  const show = (on, text) => {
+    toggle.dataset.on = on ? "1" : "";
+    toggle.textContent = on ? "Remove me from the leaderboard" : "Put me back on the leaderboard";
+    toggle.hidden = false;
+    note.textContent = text;
     loadLeaderboard();
+  };
+  const send = (auto) => getToken().catch(() => null).then((t) => joinLeaderboard(t, { name, year, impressions, engagements, auto }));
+  send(true).then((res) => {
+    if (!res) return void (note.textContent = "Couldn't reach the leaderboard right now.");
+    show(!res.hidden, res.hidden ? "You're hidden from the public leaderboard." : `You're on the public leaderboard as "${name}" with your impressions and engagements.`);
   });
-  storyScreen.append(join, note);
+  toggle.addEventListener("click", async () => {
+    toggle.disabled = true;
+    const on = toggle.dataset.on === "1";
+    const ok = on ? await leaveLeaderboard(await getToken().catch(() => null), year) : Boolean(await send(false));
+    toggle.disabled = false;
+    if (!ok) return void (note.textContent = "Couldn't reach the leaderboard. Please try again.");
+    show(!on, on ? "Removed ✅ You leave the board within a minute, and your numbers are erased." : "You're back on the leaderboard ✅");
+  });
+  storyScreen.append(toggle, note);
 }
 
 // Says what will happen before LinkedIn opens. The link is a fresh click, so the browser lets the tab open.
