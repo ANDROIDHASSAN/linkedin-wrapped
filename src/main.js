@@ -9,7 +9,7 @@ import { getCaption, SITE } from "./caption.js";
 import { buildCards, startPlayer } from "./cards.js";
 import { cardToPng, shareCard, createShareLink, deleteShareLink, createProfile, deleteProfile, profileUrl, myPage } from "./share.js";
 import { initAuth, isSignedIn, openSignIn, getToken } from "./auth.js";
-import { loadLeaderboard, joinLeaderboard, leaveLeaderboard } from "./leaderboard.js";
+import { joinLeaderboard, leaveLeaderboard } from "./leaderboard.js";
 
 const uploadScreen = document.getElementById("upload");
 const storyScreen = document.getElementById("story");
@@ -163,7 +163,6 @@ function addShareButton(cards, caption, meta) {
       if (share?.page) {
         tip.append(" ", link(share.url, "See your page →"));
         Object.assign(myPageLink, { href: share.url, hidden: false });
-        loadLeaderboard(); // a joined person's card picks up the new page
       }
       if (share) tip.append(" ", deleteButton());
       tip.hidden = !tip.textContent;
@@ -193,7 +192,6 @@ function addLeaderboardButton(name, { year, impressions, engagements }) {
     toggle.textContent = on ? "Remove me from the leaderboard" : "Put me back on the leaderboard";
     toggle.hidden = false;
     note.textContent = text;
-    loadLeaderboard();
   };
   const send = (auto) => getToken().catch(() => null).then((t) => joinLeaderboard(t, { name, year, impressions, engagements, auto }));
   send(true).then((res) => {
@@ -322,8 +320,6 @@ initAuth({
       : null;
   },
 });
-
-loadLeaderboard();
 
 // Sections fade in as they scroll into view.
 const io = new IntersectionObserver((entries) => {

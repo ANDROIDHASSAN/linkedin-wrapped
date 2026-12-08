@@ -1,4 +1,4 @@
-// Leaderboard (api/leaderboard.js): the section on the home page, and the opt-in after a story.
+// Leaderboard (api/leaderboard.js): the table on leaderboard.html, and the calls the story makes.
 // Everyone who makes a Wrapped while signed in, and everyone with a Wrapped page: name, impressions,
 // engagements (null for pages made before the board), and a link to their Wrapped page.
 
@@ -9,41 +9,30 @@ const SORTS = {
 };
 let entries = [];
 
-const initials = (name) => (name.match(/\p{L}+/gu) ?? ["?"]).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-
-// One card per person: rank, their Wrapped preview (or initials), name, personality, numbers.
-// Built with textContent / attributes only: every name and personality comes from other people.
-function card(e, rank) {
-  const el = (tag, className, text) => Object.assign(document.createElement(tag), { className, ...(text != null && { textContent: text }) });
-  const li = el("li", `lb-card${rank <= 3 ? " lb-top" : ""}`);
-  const box = e.page ? Object.assign(el("a", "lb-link"), { href: e.page, target: "_blank", rel: "noopener" }) : el("div", "lb-link");
-  const pic = el("div", "lb-pic");
-  if (e.image) pic.append(Object.assign(document.createElement("img"), { src: e.image, alt: "", loading: "lazy", width: 1200, height: 627 }));
-  else pic.append(el("span", "lb-initials", initials(e.name)));
-  pic.append(el("span", "lb-rank", `#${rank}`));
+// One table row per person. textContent / attributes only: every name and personality comes from other people.
+function row(e, rank) {
+  const td = (text, className = "") => Object.assign(document.createElement("td"), { className, textContent: text });
   const num = (n) => (n == null ? "–" : fmt.format(n));
   const rate = e.impressions && e.engagements != null ? `${((e.engagements / e.impressions) * 100).toFixed(1)}%` : "–";
-  const nums = el("dl", "lb-nums");
-  for (const [k, v] of [["Impressions", num(e.impressions)], ["Engagements", num(e.engagements)], ["Rate", rate]]) {
-    const row = el("div", "");
-    row.append(el("dt", "", k), el("dd", "", v));
-    nums.append(row);
-  }
-  box.append(pic, el("b", "lb-name", e.name), el("span", "lb-persona", e.personality ?? "No Wrapped page yet"), nums);
-  if (e.page) box.append(el("span", "lb-open", "See their Wrapped →"));
-  li.append(box);
-  return li;
+  const name = td("");
+  name.append(e.page
+    ? Object.assign(document.createElement("a"), { href: e.page, target: "_blank", rel: "noopener", textContent: e.name })
+    : e.name);
+  const tr = document.createElement("tr");
+  tr.append(td(String(rank)), name, td(e.personality ?? "–", "lb-hide-sm"), td(num(e.impressions)), td(num(e.engagements)), td(rate, "lb-hide-sm"));
+  return tr;
 }
 
 // Fills #leaderboard; the tabs re-sort what is already loaded.
 export async function loadLeaderboard(root = document.getElementById("leaderboard")) {
   if (!root) return;
-  const list = root.querySelector(".lb-grid");
+  const list = root.querySelector("tbody");
   const empty = root.querySelector(".lb-empty");
   const sum = root.querySelector(".lb-sum");
   const draw = () => {
     const sort = root.querySelector("[aria-pressed=true]")?.dataset.sort ?? "reach";
-    list.replaceChildren(...[...entries].sort(SORTS[sort]).slice(0, 50).map((e, i) => card(e, i + 1)));
+    list.replaceChildren(...[...entries].sort(SORTS[sort]).map((e, i) => row(e, i + 1)));
+    empty.textContent = "No one yet. Make your Wrapped and be the first.";
     empty.hidden = entries.length > 0;
     const total = entries.reduce((n, e) => n + (e.impressions ?? 0), 0);
     sum.textContent = entries.length ? `${entries.length} ${entries.length === 1 ? "person" : "people"} · ${fmt.format(total)} impressions together` : "";
