@@ -38,7 +38,7 @@
         <a class="mark" href="./"><img class="wordmark" src="assets/logo-wordmark.jpg" alt="LinkedIn Wrapped" width="68" height="50"></a>
         <div class="nav-links">
           <a class="hide-sm" href="#how">How it works</a>
-          <a class="hide-sm" href="#leaderboard">Leaderboard</a>
+          <a class="hide-sm" href="leaderboard.html">Leaderboard</a>
           <a class="hide-sm" href="contributors.html">Contributors</a>
           <button class="nav-signin needs-out" data-sign-in type="button">Sign in<span class="hide-sm"> with Google</span></button>
           <a class="nav-mine needs-in" id="my-page" href="#start" hidden>My Wrapped</a>
@@ -143,7 +143,7 @@
             <input type="file" id="file-input"
               accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
           </div>
-          <p class="needs-in gate-note">Your Wrapped puts your name, impressions and engagements on the public <a href="#leaderboard">leaderboard</a>. You can remove yourself after.</p>
+          <p class="needs-in gate-note">Your Wrapped puts your name, impressions and engagements on the public <a href="leaderboard.html">leaderboard</a>. You can remove yourself there any time.</p>
           <p id="upload-error" class="error" role="alert" hidden></p>
           <div class="safe">
             <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
@@ -228,22 +228,6 @@
                 it downloads every card, copies the caption and opens LinkedIn's post box.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section class="band" id="leaderboard">
-        <div class="wrap lb" data-reveal>
-          <div class="lb-head">
-            <h2>Leaderboard</h2>
-            <p>Everyone who made their Wrapped, ranked by reach or engagement. Tap a card to see their Wrapped.</p>
-            <div class="lb-tabs" role="group" aria-label="Rank by">
-              <button type="button" data-sort="reach" aria-pressed="true">Reach</button>
-              <button type="button" data-sort="engagements" aria-pressed="false">Engagements</button>
-            </div>
-          </div>
-          <p class="lb-sum" aria-live="polite"></p>
-          <ol class="lb-grid"></ol>
-          <p class="lb-empty">No one yet. Make your Wrapped and be the first to join.</p>
         </div>
       </section>
 

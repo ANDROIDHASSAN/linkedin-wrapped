@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' https://cdn.sheetjs.com https://cdn.jsdelivr.net https://sensible-vulture-9706.clerk.accounts.dev https://challenges.cloudflare.com https://*.protect.clerk.com; connect-src 'self' https://sensible-vulture-9706.clerk.accounts.dev https://img.clerk.com https://*.protect.clerk.com:* https://clerk-telemetry.com https://*.clerk-telemetry.com; img-src 'self' data: blob: https://img.clerk.com https://github.com https://avatars.githubusercontent.com; style-src 'self' 'unsafe-inline'; font-src 'self' data: https://sensible-vulture-9706.clerk.accounts.dev; worker-src 'self' blob:; frame-src 'self' https://challenges.cloudflare.com https://*.protect.clerk.com; form-action 'self'">
+  <title>Leaderboard · LinkedIn Wrapped</title>
+  <meta name="description" content="Everyone who made their LinkedIn Wrapped, ranked by reach and engagement.">
+  <meta name="theme-color" content="#f7f7f5">
+  <meta name="color-scheme" content="light">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png?v=2">
+  <link rel="icon" href="favicon.ico?v=2" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/leaderboard-page.js"></script>
+</head>
+<body>
+  <header class="top-nav">
+    <nav class="nav" aria-label="Main">
+      <a class="mark" href="./"><img class="wordmark" src="assets/logo-wordmark.jpg" alt="LinkedIn Wrapped" width="68" height="50"></a>
+      <div class="nav-links">
+        <a class="hide-sm" href="contributors.html">Contributors</a>
+        <button class="nav-signin needs-out" data-sign-in type="button">Sign in<span class="hide-sm"> with Google</span></button>
+        <div id="user-slot"></div>
+        <a class="nav-cta" href="./#start">Get yours</a>
+      </div>
+    </nav>
+  </header>
+
+  <main class="band" style="padding-top:0" id="leaderboard">
+    <div class="wrap lb">
+      <h1 class="people-h1">Leaderboard</h1>
+      <p class="lead lb-lead">Everyone who made their LinkedIn Wrapped this year, ranked by reach or engagement. Tap a name to see their Wrapped.</p>
+      <div class="lb-bar">
+        <div class="lb-tabs" role="group" aria-label="Rank by">
+          <button type="button" data-sort="reach" aria-pressed="true">Reach</button>
+          <button type="button" data-sort="engagements" aria-pressed="false">Engagements</button>
+        </div>
+        <p class="lb-sum" aria-live="polite"></p>
+      </div>
+      <div class="lb-scroll">
+        <table class="lb-table">
+          <thead><tr><th scope="col">#</th><th scope="col">Name</th><th scope="col" class="lb-hide-sm">Personality</th><th scope="col">Impressions</th><th scope="col">Engagements</th><th scope="col" class="lb-hide-sm">Rate</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="lb-empty">Loading…</p>
+      <p class="lb-out needs-in">
+        <button type="button" class="lb-remove" id="lb-remove">Remove me from the leaderboard</button>
+        <span id="lb-remove-status" role="status"></span>
+      </p>
+    </div>
+  </main>
+
+  <footer class="band" style="padding-block:24px">
+    <div class="wrap">
+      <span>Not affiliated with LinkedIn.</span>
+      <span><a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped">Source</a> · <a href="https://github.com/ANDROIDHASSAN/linkedin-wrapped/blob/main/PRIVACY.md">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>
